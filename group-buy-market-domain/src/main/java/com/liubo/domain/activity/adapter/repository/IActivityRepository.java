@@ -10,7 +10,7 @@ import com.liubo.domain.activity.model.valobj.SkuVO;
  */
 public interface IActivityRepository {
     /**
-     *  查询渠道商品活动信息
+     * 查询渠道商品活动信息
      */
     SCSkuActivityEntity querySCSkuActivityEntityBySCGoodsId(String source, String channel, String goodsId);
 
@@ -28,4 +28,14 @@ public interface IActivityRepository {
      * 用户是否在人群范围内
      */
     boolean isTagCrowdRange(String tagId, String userId);
+
+    /**
+     * 切量范围判断
+     */
+    boolean cutRange(String userId);
+
+    /**
+     * 判断是否降级
+     */
+    boolean downgradeSwitch();
 }

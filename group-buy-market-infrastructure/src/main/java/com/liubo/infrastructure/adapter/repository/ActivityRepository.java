@@ -11,6 +11,7 @@ import com.liubo.infrastructure.dao.po.GroupBuyActivity;
 import com.liubo.infrastructure.dao.po.GroupBuyDiscount;
 import com.liubo.infrastructure.dao.po.ScSkuActivity;
 import com.liubo.infrastructure.dao.po.Sku;
+import com.liubo.infrastructure.dcc.DCCService;
 import com.liubo.infrastructure.redis.IRedisService;
 import jakarta.annotation.Resource;
 import org.redisson.api.RBitSet;
@@ -39,6 +40,9 @@ public class ActivityRepository implements IActivityRepository {
 
     @Resource
     private IRedisService redisService;
+
+    @Resource
+    private DCCService dccService;
 
     @Override
     public SCSkuActivityEntity querySCSkuActivityEntityBySCGoodsId(String source, String channel, String goodsId) {
@@ -103,5 +107,15 @@ public class ActivityRepository implements IActivityRepository {
         if (!bitSet.isExists()) return false;
         // 判断用户是否存在人群中
         return bitSet.get(redisService.getIndexFromUserId(userId));
+    }
+
+    @Override
+    public boolean cutRange(String userId) {
+        return dccService.isCutRange(userId);
+    }
+
+    @Override
+    public boolean downgradeSwitch() {
+        return dccService.isDowngradeSwitch();
     }
 }
