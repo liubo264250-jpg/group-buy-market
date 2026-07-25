@@ -1,7 +1,9 @@
 package com.liubo.infrastructure.adapter.repository;
 
 import com.liubo.domain.activity.adapter.repository.IActivityRepository;
+import com.liubo.domain.activity.model.valobj.DiscountTypeVO;
 import com.liubo.domain.activity.model.valobj.GroupBuyActivityDisCountVO;
+import com.liubo.domain.activity.model.valobj.MarketPlanVO;
 import com.liubo.domain.activity.model.valobj.SkuVO;
 import com.liubo.infrastructure.dao.GroupBuyActivityMapper;
 import com.liubo.infrastructure.dao.GroupBuyDiscountMapper;
@@ -40,8 +42,8 @@ public class ActivityRepository implements IActivityRepository {
         GroupBuyActivityDisCountVO.GroupBuyDiscount groupBuyDiscount = Optional.ofNullable(groupBuyDiscountPO).map(item -> GroupBuyActivityDisCountVO.GroupBuyDiscount.builder()
                         .discountName(item.getDiscountName())
                         .discountDesc(item.getDiscountDesc())
-                        .discountType(item.getDiscountType())
-                        .marketPlan(item.getMarketPlan())
+                        .discountType(DiscountTypeVO.getByCode(item.getDiscountType()))
+                        .marketPlan(MarketPlanVO.getByCode(item.getMarketPlan()))
                         .marketExpr(item.getMarketExpr())
                         .tagId(item.getTagId())
                         .build())
@@ -68,8 +70,8 @@ public class ActivityRepository implements IActivityRepository {
 
     @Override
     public SkuVO querySkuByGoodsId(String goodsId) {
-        Sku skuPO = skuMapper.querySkuByGoodsId(goodsId);
-        return Optional.ofNullable(skuPO)
+        Sku sku = skuMapper.querySkuByGoodsId(goodsId);
+        return Optional.ofNullable(sku)
                 .map(item -> SkuVO.builder()
                         .goodsId(item.getGoodsId())
                         .goodsName(item.getGoodsName())

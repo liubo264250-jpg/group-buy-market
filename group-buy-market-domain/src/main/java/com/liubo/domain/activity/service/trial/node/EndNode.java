@@ -26,8 +26,9 @@ public class EndNode extends AbstractGroupBuyMarketSupport<MarketProductEntity, 
     protected TrialBalanceEntity doApply(MarketProductEntity requestParameter, DefaultActivityStrategyFactory.DynamicContext dynamicContext) throws Exception {
         log.info("拼团商品查询试算服务-EndNode userId:{} requestParameter:{}", requestParameter.getUserId(), JSON.toJSONString(requestParameter));
         GroupBuyActivityDisCountVO groupBuyActivityDiscountVO = dynamicContext.getGroupBuyActivityDisCountVO();
+        BigDecimal deductionPrice = dynamicContext.getDeductionPrice();
         if (groupBuyActivityDiscountVO == null) {
-            throw new AppException(ResponseCode.ACTIVITY_STATE_ERROR.getCode(), ResponseCode.ACTIVITY_STATE_ERROR.getInfo());
+            throw new AppException(ResponseCode.E0002.getCode(), ResponseCode.E0002.getInfo());
 
         }
         SkuVO skuVO = dynamicContext.getSkuVO();
@@ -35,7 +36,7 @@ public class EndNode extends AbstractGroupBuyMarketSupport<MarketProductEntity, 
                 .goodsId(skuVO.getGoodsId())
                 .goodsName(skuVO.getGoodsName())
                 .originalPrice(skuVO.getOriginalPrice())
-                .deductionPrice(new BigDecimal("0.00"))
+                .deductionPrice(deductionPrice)
                 .targetCount(groupBuyActivityDiscountVO.getTarget())
                 .startTime(groupBuyActivityDiscountVO.getStartTime())
                 .endTime(groupBuyActivityDiscountVO.getEndTime())

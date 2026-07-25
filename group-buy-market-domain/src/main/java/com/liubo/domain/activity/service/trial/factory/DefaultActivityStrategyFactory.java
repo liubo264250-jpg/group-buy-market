@@ -12,6 +12,8 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
+
 /**
  * @author 68
  * 2026/7/24 09:38
@@ -36,6 +38,7 @@ public class DefaultActivityStrategyFactory {
     public static class DynamicContext {
         private GroupBuyActivityDisCountVO groupBuyActivityDisCountVO;
         private SkuVO skuVO;
+        private BigDecimal deductionPrice;
     }
 }
 
