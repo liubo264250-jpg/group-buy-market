@@ -2,6 +2,7 @@ package com.liubo.infrastructure.dao;
 
 import com.liubo.infrastructure.dao.po.GroupBuyActivity;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import org.apache.ibatis.annotations.Param;
 
 /**
 * @author liubo
@@ -11,6 +12,7 @@ import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 */
 public interface GroupBuyActivityMapper extends BaseMapper<GroupBuyActivity> {
 
+    GroupBuyActivity queryValidGroupBuyActivity(@Param("source") String source, @Param("channel") String channel);
 }
 
 

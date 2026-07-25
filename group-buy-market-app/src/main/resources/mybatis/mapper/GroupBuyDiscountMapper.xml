@@ -21,4 +21,11 @@
         id,discount_id,discount_name,discount_desc,discount_type,market_plan,
         market_expr,tag_id,create_time,update_time
     </sql>
+
+    <select id="queryGroupBuyActivityDiscountByDiscountId" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List"/>
+        from group_buy_discount
+        where discount_id = #{discountId}
+    </select>
 </mapper>

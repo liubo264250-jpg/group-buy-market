@@ -2,6 +2,7 @@ package com.liubo.infrastructure.dao;
 
 import com.liubo.infrastructure.dao.po.GroupBuyDiscount;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import org.apache.ibatis.annotations.Param;
 
 /**
 * @author liubo
@@ -11,6 +12,7 @@ import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 */
 public interface GroupBuyDiscountMapper extends BaseMapper<GroupBuyDiscount> {
 
+    GroupBuyDiscount queryGroupBuyActivityDiscountByDiscountId(@Param("discountId") String discountId);
 }
 
 
