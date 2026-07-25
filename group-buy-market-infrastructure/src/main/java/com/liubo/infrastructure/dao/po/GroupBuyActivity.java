@@ -28,30 +28,6 @@ public class GroupBuyActivity {
     private Long activityId;
 
     /**
-     * 活动ID
-     */
-    @TableField(value = "activity_name")
-    private String activityName;
-
-    /**
-     * 来源
-     */
-    @TableField(value = "source")
-    private String source;
-
-    /**
-     * 渠道
-     */
-    @TableField(value = "channel")
-    private String channel;
-
-    /**
-     * 商品ID
-     */
-    @TableField(value = "goods_id")
-    private String goodsId;
-
-    /**
      * 折扣ID
      */
     @TableField(value = "discount_id")
@@ -122,4 +98,10 @@ public class GroupBuyActivity {
      */
     @TableField(value = "update_time")
     private Date updateTime;
+
+    /**
+     * 活动名称
+     */
+    @TableField(value = "activity_name")
+    private String activityName;
 }

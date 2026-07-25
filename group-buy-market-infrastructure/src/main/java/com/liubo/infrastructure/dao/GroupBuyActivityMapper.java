@@ -7,12 +7,12 @@ import org.apache.ibatis.annotations.Param;
 /**
 * @author liubo
 * @description 针对表【group_buy_activity(拼团活动)】的数据库操作Mapper
-* @createDate 2026-07-24 09:05:12
+* @createDate 2026-07-25 15:58:52
 * @Entity com.liubo.infrastructure.dao.po.GroupBuyActivity
 */
 public interface GroupBuyActivityMapper extends BaseMapper<GroupBuyActivity> {
 
-    GroupBuyActivity queryValidGroupBuyActivity(@Param("source") String source, @Param("channel") String channel);
+    GroupBuyActivity queryValidGroupBuyActivityId(@Param("activityId") Long activityId);
 }
 
 

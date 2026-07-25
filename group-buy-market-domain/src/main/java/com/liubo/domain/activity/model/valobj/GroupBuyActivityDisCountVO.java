@@ -1,10 +1,13 @@
 package com.liubo.domain.activity.model.valobj;
 
+import cn.hutool.core.util.StrUtil;
+import com.liubo.types.common.Constants;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.util.Arrays;
 import java.util.Date;
 
 /**
@@ -24,21 +27,6 @@ public class GroupBuyActivityDisCountVO {
      * 活动名称
      */
     private String activityName;
-    /**
-     * 来源
-     */
-    private String source;
-
-    /**
-     * 渠道
-     */
-    private String channel;
-
-    /**
-     * 商品ID
-     */
-    private String goodsId;
-
     /**
      * 折扣ID
      */
@@ -92,6 +80,26 @@ public class GroupBuyActivityDisCountVO {
      * 拼团折扣
      */
     private GroupBuyDiscount groupBuyDiscount;
+
+    /**
+     * 可见限制
+     * 只要存在这样一个值，那么首次获得的默认值就是 false
+     */
+    public boolean isVisible() {
+        if (StrUtil.isBlank(this.tagScope)) return true;
+        return !Arrays.asList(this.tagScope.split(Constants.SPLIT))
+                .contains(TagScopeVO.VISIBLE_RESTRICT.getCode());
+    }
+
+    /**
+     * 参与限制
+     * 只要存在这样一个值，那么首次获得的默认值就是 false
+     */
+    public boolean isEnable() {
+        if (StrUtil.isBlank(this.tagScope)) return true;
+        return !Arrays.asList(this.tagScope.split(Constants.SPLIT))
+                .contains(TagScopeVO.JOIN_RESTRICT.getCode());
+    }
 
 
     @Data

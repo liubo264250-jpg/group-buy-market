@@ -6,8 +6,6 @@
 
     <resultMap id="BaseResultMap" type="com.liubo.infrastructure.dao.po.Sku">
         <id property="id" column="id"/>
-        <result property="source" column="source"/>
-        <result property="channel" column="channel"/>
         <result property="goodsId" column="goods_id"/>
         <result property="goodsName" column="goods_name"/>
         <result property="originalPrice" column="original_price"/>
@@ -16,8 +14,7 @@
     </resultMap>
 
     <sql id="Base_Column_List">
-        id
-        ,source,channel,goods_id,goods_name,original_price,
+        id,goods_id,goods_name,original_price,
         create_time,update_time
     </sql>
 

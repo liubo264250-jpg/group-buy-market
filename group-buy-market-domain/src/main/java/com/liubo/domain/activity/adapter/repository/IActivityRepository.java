@@ -1,5 +1,6 @@
 package com.liubo.domain.activity.adapter.repository;
 
+import com.liubo.domain.activity.model.entity.SCSkuActivityEntity;
 import com.liubo.domain.activity.model.valobj.GroupBuyActivityDisCountVO;
 import com.liubo.domain.activity.model.valobj.SkuVO;
 
@@ -9,12 +10,22 @@ import com.liubo.domain.activity.model.valobj.SkuVO;
  */
 public interface IActivityRepository {
     /**
+     *  查询渠道商品活动信息
+     */
+    SCSkuActivityEntity querySCSkuActivityEntityBySCGoodsId(String source, String channel, String goodsId);
+
+    /**
      * 查询拼团活动折扣信息
      */
-    GroupBuyActivityDisCountVO queryGroupBuyActivityDiscountVO(String source, String channel);
+    GroupBuyActivityDisCountVO queryGroupBuyActivityDiscountVO(Long activityId);
 
     /**
      * 查询拼团商品信息
      */
     SkuVO querySkuByGoodsId(String goodsId);
+
+    /**
+     * 用户是否在人群范围内
+     */
+    boolean isTagCrowdRange(String tagId, String userId);
 }

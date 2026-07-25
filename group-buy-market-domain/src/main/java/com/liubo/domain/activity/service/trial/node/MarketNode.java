@@ -2,6 +2,7 @@ package com.liubo.domain.activity.service.trial.node;
 
 import com.alibaba.fastjson.JSON;
 import com.liubo.domain.activity.model.entity.MarketProductEntity;
+import com.liubo.domain.activity.model.entity.SCSkuActivityEntity;
 import com.liubo.domain.activity.model.entity.TrialBalanceEntity;
 import com.liubo.domain.activity.model.valobj.GroupBuyActivityDisCountVO;
 import com.liubo.domain.activity.model.valobj.SkuVO;
@@ -31,20 +32,35 @@ import java.util.concurrent.TimeoutException;
 public class MarketNode extends AbstractGroupBuyMarketSupport<MarketProductEntity, DefaultActivityStrategyFactory.DynamicContext, TrialBalanceEntity> {
 
     @Resource
-    private EndNode endNode;
+    private TagNode tagNode;
+
+    @Resource
+    private ErrorNode errorNode;
 
     @Resource
     private Map<String, IDiscountCalculateService> discountCalculateServiceMap;
 
     @Override
     protected void multiThread(MarketProductEntity requestParameter, DefaultActivityStrategyFactory.DynamicContext dynamicContext) throws ExecutionException, InterruptedException, TimeoutException {
-        CompletableFuture<GroupBuyActivityDisCountVO> activityFuture = CompletableFuture.supplyAsync(
-                () -> repository.queryGroupBuyActivityDiscountVO(requestParameter.getSource(), requestParameter.getChannel()),
+        // 查SC商品活动配置
+        CompletableFuture<SCSkuActivityEntity> scSkuActivityFuture = CompletableFuture.supplyAsync(
+                () -> repository.querySCSkuActivityEntityBySCGoodsId(
+                        requestParameter.getSource(),
+                        requestParameter.getChannel(),
+                        requestParameter.getGoodsId()),
+                threadPoolExecutor
+        );
+        CompletableFuture<SkuVO> skuFuture = CompletableFuture.supplyAsync(
+                () -> repository.querySkuByGoodsId(requestParameter.getGoodsId()),
                 threadPoolExecutor
         );
 
-        CompletableFuture<SkuVO> skuFuture = CompletableFuture.supplyAsync(
-                () -> repository.querySkuByGoodsId(requestParameter.getGoodsId()),
+        // 依赖scSkuActivityFuture的结果，拿到activityId再查活动折扣
+        CompletableFuture<GroupBuyActivityDisCountVO> activityFuture = scSkuActivityFuture.thenApplyAsync(
+                scSkuActivity -> {
+                    if (scSkuActivity == null) return null;
+                    return repository.queryGroupBuyActivityDiscountVO(scSkuActivity.getActivityId());
+                },
                 threadPoolExecutor
         );
 
@@ -59,9 +75,14 @@ public class MarketNode extends AbstractGroupBuyMarketSupport<MarketProductEntit
     protected TrialBalanceEntity doApply(MarketProductEntity requestParameter, DefaultActivityStrategyFactory.DynamicContext dynamicContext) throws Exception {
         log.info("拼团商品查询试算服务-MarketNode userId:{} requestParameter:{}", requestParameter.getUserId(), JSON.toJSONString(requestParameter));
         GroupBuyActivityDisCountVO groupBuyActivityDiscountVO = dynamicContext.getGroupBuyActivityDisCountVO();
+        if (null == groupBuyActivityDiscountVO) {
+            return route(requestParameter, dynamicContext);
+        }
         GroupBuyActivityDisCountVO.GroupBuyDiscount groupBuyDiscount = groupBuyActivityDiscountVO.getGroupBuyDiscount();
-
         SkuVO skuVO = dynamicContext.getSkuVO();
+        if (null == groupBuyDiscount || null == skuVO) {
+            return route(requestParameter, dynamicContext);
+        }
         IDiscountCalculateService discountCalculateService = discountCalculateServiceMap.get(groupBuyDiscount.getMarketPlan().getCode());
         if (null == discountCalculateService) {
             log.info("不存在{}类型的折扣计算服务，支持类型为:{}", groupBuyDiscount.getMarketPlan(), JSON.toJSONString(discountCalculateServiceMap.keySet()));
@@ -75,6 +96,9 @@ public class MarketNode extends AbstractGroupBuyMarketSupport<MarketProductEntit
 
     @Override
     public StrategyHandler<MarketProductEntity, DefaultActivityStrategyFactory.DynamicContext, TrialBalanceEntity> get(MarketProductEntity requestParameter, DefaultActivityStrategyFactory.DynamicContext dynamicContext) throws Exception {
-        return endNode;
+        if (null == dynamicContext.getGroupBuyActivityDisCountVO() || null == dynamicContext.getSkuVO()) {
+            return errorNode;
+        }
+        return tagNode;
     }
 }

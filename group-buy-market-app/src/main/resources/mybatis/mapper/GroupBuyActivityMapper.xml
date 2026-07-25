@@ -7,10 +7,6 @@
     <resultMap id="BaseResultMap" type="com.liubo.infrastructure.dao.po.GroupBuyActivity">
         <id property="id" column="id"/>
         <result property="activityId" column="activity_id"/>
-        <result property="activityName" column="activity_name"/>
-        <result property="source" column="source"/>
-        <result property="channel" column="channel"/>
-        <result property="goodsId" column="goods_id"/>
         <result property="discountId" column="discount_id"/>
         <result property="groupType" column="group_type"/>
         <result property="takeLimitCount" column="take_limit_count"/>
@@ -23,23 +19,21 @@
         <result property="tagScope" column="tag_scope"/>
         <result property="createTime" column="create_time"/>
         <result property="updateTime" column="update_time"/>
+        <result property="activityName" column="activity_name"/>
     </resultMap>
 
     <sql id="Base_Column_List">
-        id,activity_id,activity_name,source,channel,goods_id,discount_id,
-        group_type,take_limit_count,target,valid_time,status,
-        start_time,end_time,tag_id,tag_scope,create_time,
-        update_time
+        id
+        ,activity_id,discount_id,group_type,take_limit_count,target,
+        valid_time,status,start_time,end_time,tag_id,
+        tag_scope,create_time,update_time,activity_name
     </sql>
 
-    <select id="queryValidGroupBuyActivity" resultMap="BaseResultMap">
+    <select id="queryValidGroupBuyActivityId" resultMap="BaseResultMap">
         select
         <include refid="Base_Column_List"/>
         from group_buy_activity
-        where source = #{source}
-        and channel = #{channel}
+        where activity_id = #{activityId}
         and status = 1
-        order by id desc
-        limit 1
     </select>
 </mapper>

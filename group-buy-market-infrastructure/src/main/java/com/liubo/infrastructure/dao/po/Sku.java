@@ -11,10 +11,9 @@ import java.util.Date;
 
 /**
  * 商品信息
- *
  * @TableName sku
  */
-@TableName(value = "sku")
+@TableName(value ="sku")
 @Data
 public class Sku {
     /**
@@ -22,18 +21,6 @@ public class Sku {
      */
     @TableId(value = "id", type = IdType.AUTO)
     private Integer id;
-
-    /**
-     * 渠道
-     */
-    @TableField(value = "source")
-    private String source;
-
-    /**
-     * 来源
-     */
-    @TableField(value = "channel")
-    private String channel;
 
     /**
      * 商品ID

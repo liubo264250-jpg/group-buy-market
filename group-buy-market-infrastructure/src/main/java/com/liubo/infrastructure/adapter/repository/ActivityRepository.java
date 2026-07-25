@@ -1,17 +1,19 @@
 package com.liubo.infrastructure.adapter.repository;
 
 import com.liubo.domain.activity.adapter.repository.IActivityRepository;
+import com.liubo.domain.activity.model.entity.SCSkuActivityEntity;
 import com.liubo.domain.activity.model.valobj.DiscountTypeVO;
 import com.liubo.domain.activity.model.valobj.GroupBuyActivityDisCountVO;
 import com.liubo.domain.activity.model.valobj.MarketPlanVO;
 import com.liubo.domain.activity.model.valobj.SkuVO;
-import com.liubo.infrastructure.dao.GroupBuyActivityMapper;
-import com.liubo.infrastructure.dao.GroupBuyDiscountMapper;
-import com.liubo.infrastructure.dao.SkuMapper;
+import com.liubo.infrastructure.dao.*;
 import com.liubo.infrastructure.dao.po.GroupBuyActivity;
 import com.liubo.infrastructure.dao.po.GroupBuyDiscount;
+import com.liubo.infrastructure.dao.po.ScSkuActivity;
 import com.liubo.infrastructure.dao.po.Sku;
+import com.liubo.infrastructure.redis.IRedisService;
 import jakarta.annotation.Resource;
+import org.redisson.api.RBitSet;
 import org.springframework.stereotype.Repository;
 
 import java.util.Optional;
@@ -32,14 +34,32 @@ public class ActivityRepository implements IActivityRepository {
     @Resource
     private GroupBuyDiscountMapper groupBuyDiscountMapper;
 
+    @Resource
+    private ScSkuActivityMapper scSkuActivityMapper;
+
+    @Resource
+    private IRedisService redisService;
 
     @Override
-    public GroupBuyActivityDisCountVO queryGroupBuyActivityDiscountVO(String source, String channel) {
-        GroupBuyActivity groupBuyActivityPO = groupBuyActivityMapper.queryValidGroupBuyActivity(source, channel);
-        if (groupBuyActivityPO == null) return null;
+    public SCSkuActivityEntity querySCSkuActivityEntityBySCGoodsId(String source, String channel, String goodsId) {
+        ScSkuActivity scSkuActivityPO = scSkuActivityMapper.querySCSkuActivityBySCGoodsId(source, channel, goodsId);
+        return Optional.ofNullable(scSkuActivityPO)
+                .map(item -> SCSkuActivityEntity.builder()
+                        .activityId(item.getActivityId())
+                        .source(item.getSource())
+                        .channel(item.getChannel())
+                        .goodsId(item.getGoodsId())
+                        .build())
+                .orElse(null);
+    }
+
+    @Override
+    public GroupBuyActivityDisCountVO queryGroupBuyActivityDiscountVO(Long activityId) {
+        GroupBuyActivity groupBuyActivityPO = groupBuyActivityMapper.queryValidGroupBuyActivityId(activityId);
         String discountId = groupBuyActivityPO.getDiscountId();
         GroupBuyDiscount groupBuyDiscountPO = groupBuyDiscountMapper.queryGroupBuyActivityDiscountByDiscountId(discountId);
-        GroupBuyActivityDisCountVO.GroupBuyDiscount groupBuyDiscount = Optional.ofNullable(groupBuyDiscountPO).map(item -> GroupBuyActivityDisCountVO.GroupBuyDiscount.builder()
+        GroupBuyActivityDisCountVO.GroupBuyDiscount groupBuyDiscount = Optional.ofNullable(groupBuyDiscountPO)
+                .map(item -> GroupBuyActivityDisCountVO.GroupBuyDiscount.builder()
                         .discountName(item.getDiscountName())
                         .discountDesc(item.getDiscountDesc())
                         .discountType(DiscountTypeVO.getByCode(item.getDiscountType()))
@@ -52,9 +72,6 @@ public class ActivityRepository implements IActivityRepository {
         return GroupBuyActivityDisCountVO.builder()
                 .activityId(groupBuyActivityPO.getActivityId())
                 .activityName(groupBuyActivityPO.getActivityName())
-                .source(groupBuyActivityPO.getSource())
-                .channel(groupBuyActivityPO.getChannel())
-                .goodsId(groupBuyActivityPO.getGoodsId())
                 .groupBuyDiscount(groupBuyDiscount)
                 .groupType(groupBuyActivityPO.getGroupType())
                 .takeLimitCount(groupBuyActivityPO.getTakeLimitCount())
@@ -78,5 +95,13 @@ public class ActivityRepository implements IActivityRepository {
                         .originalPrice(item.getOriginalPrice())
                         .build())
                 .orElse(null);
+    }
+
+    @Override
+    public boolean isTagCrowdRange(String tagId, String userId) {
+        RBitSet bitSet = redisService.getBitSet(tagId);
+        if (!bitSet.isExists()) return false;
+        // 判断用户是否存在人群中
+        return bitSet.get(redisService.getIndexFromUserId(userId));
     }
 }
