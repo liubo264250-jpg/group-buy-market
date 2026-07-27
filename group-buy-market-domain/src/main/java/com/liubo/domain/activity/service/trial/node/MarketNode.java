@@ -47,22 +47,27 @@ public class MarketNode extends AbstractGroupBuyMarketSupport<MarketProductEntit
                 () -> repository.querySCSkuActivityEntityBySCGoodsId(
                         requestParameter.getSource(),
                         requestParameter.getChannel(),
-                        requestParameter.getGoodsId()),
+                        requestParameter.getGoodsId(),
+                        requestParameter.getActivityId()),
                 threadPoolExecutor
         );
         CompletableFuture<SkuVO> skuFuture = CompletableFuture.supplyAsync(
                 () -> repository.querySkuByGoodsId(requestParameter.getGoodsId()),
                 threadPoolExecutor
         );
-
-        // 依赖scSkuActivityFuture的结果，拿到activityId再查活动折扣
-        CompletableFuture<GroupBuyActivityDisCountVO> activityFuture = scSkuActivityFuture.thenApplyAsync(
-                scSkuActivity -> {
-                    if (scSkuActivity == null) return null;
-                    return repository.queryGroupBuyActivityDiscountVO(scSkuActivity.getActivityId());
-                },
-                threadPoolExecutor
-        );
+        Long activityId = requestParameter.getActivityId();
+        CompletableFuture<GroupBuyActivityDisCountVO> activityFuture;
+        if (activityId != null) {
+            // activityId 已知，直接查，不依赖 scSkuActivityFuture
+            activityFuture = CompletableFuture.supplyAsync(() -> repository.queryGroupBuyActivityDiscountVO(activityId), threadPoolExecutor);
+        } else {
+            // activityId 未知，依赖 scSkuActivityFuture 的结果
+            activityFuture = scSkuActivityFuture.thenApplyAsync(
+                    scSkuActivity -> {
+                        if (scSkuActivity == null) return null;
+                        return repository.queryGroupBuyActivityDiscountVO(scSkuActivity.getActivityId());}, threadPoolExecutor
+            );
+        }
 
         CompletableFuture.allOf(activityFuture, skuFuture).get(timeout, TimeUnit.MINUTES);
         dynamicContext.setGroupBuyActivityDisCountVO(activityFuture.join());

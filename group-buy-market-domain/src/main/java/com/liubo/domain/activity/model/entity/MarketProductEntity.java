@@ -24,6 +24,10 @@ public class MarketProductEntity {
      */
     private String goodsId;
     /**
+     * 活动id
+     */
+    private Long activityId;
+    /**
      * 渠道
      */
     private String source;

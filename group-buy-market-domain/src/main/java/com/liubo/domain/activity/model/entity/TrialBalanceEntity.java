@@ -1,5 +1,6 @@
 package com.liubo.domain.activity.model.entity;
 
+import com.liubo.domain.activity.model.valobj.GroupBuyActivityDisCountVO;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -53,4 +54,6 @@ public class TrialBalanceEntity {
      * 是否可参与进团
      */
     private Boolean isEnable;
+
+    private GroupBuyActivityDisCountVO groupBuyActivityDisCountVO;
 }

@@ -26,6 +26,9 @@
         where source = #{source}
         and channel = #{channel}
         and goods_id = #{goodsId}
+        <if test="activityId != null">
+            and activity_id = #{activityId}
+        </if>
         order by create_time desc
         limit 1
     </select>

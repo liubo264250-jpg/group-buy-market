@@ -1,0 +1,131 @@
+package com.liubo.infrastructure.adapter.repository;
+
+import cn.hutool.core.util.StrUtil;
+import com.liubo.domain.support.IdGeneratorFactory;
+import com.liubo.domain.trade.adapter.repository.ITradeOrderRepository;
+import com.liubo.domain.trade.model.aggregate.GroupBuyOrderAggregate;
+import com.liubo.domain.trade.model.entity.MarketPayOrderEntity;
+import com.liubo.domain.trade.model.entity.PayActivityEntity;
+import com.liubo.domain.trade.model.entity.PayDiscountEntity;
+import com.liubo.domain.trade.model.entity.UserEntity;
+import com.liubo.domain.trade.model.valobj.GroupBuyProgressVO;
+import com.liubo.domain.trade.model.valobj.TradeOrderStatusVO;
+import com.liubo.infrastructure.dao.GroupBuyOrderListMapper;
+import com.liubo.infrastructure.dao.GroupBuyOrderMapper;
+import com.liubo.infrastructure.dao.po.GroupBuyOrder;
+import com.liubo.infrastructure.dao.po.GroupBuyOrderList;
+import com.liubo.types.common.Constants;
+import com.liubo.types.enums.ResponseCode;
+import com.liubo.types.exception.AppException;
+import jakarta.annotation.Resource;
+import org.apache.commons.lang3.RandomStringUtils;
+import org.springframework.dao.DuplicateKeyException;
+import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.Optional;
+
+/**
+ * @author 68
+ * 2026/7/27 08:54
+ */
+@Repository
+public class TradeOrderRepository implements ITradeOrderRepository {
+
+    @Resource
+    private GroupBuyOrderListMapper groupBuyOrderListMapper;
+
+    @Resource
+    private GroupBuyOrderMapper groupBuyOrderMapper;
+
+    @Resource
+    private IdGeneratorFactory  idGeneratorFactory;
+
+
+    @Override
+    public MarketPayOrderEntity queryNoPayMarketPayOrderByOutTradeNo(String userId, String outTradeNo) {
+        GroupBuyOrderList groupBuyOrderList = groupBuyOrderListMapper.queryNoPayMarketPayOrderByOutTradeNo(userId, outTradeNo);
+        return Optional.ofNullable(groupBuyOrderList)
+                .map(item -> MarketPayOrderEntity.builder()
+                        .orderId(item.getOrderId())
+                        .deductionPrice(item.getDeductionPrice())
+                        .tradeOrderStatusVO(TradeOrderStatusVO.getByCode(item.getStatus()))
+                        .build())
+                .orElse(null);
+    }
+
+    @Override
+    public GroupBuyProgressVO queryGroupBuyProgress(String teamId) {
+        GroupBuyOrder groupBuyOrder = groupBuyOrderMapper.queryGroupBuyProgress(teamId);
+        return Optional.ofNullable(groupBuyOrder)
+                .map(item -> GroupBuyProgressVO.builder()
+                        .targetCount(item.getTargetCount())
+                        .completeCount(item.getCompleteCount())
+                        .lockCount(item.getLockCount())
+                        .build())
+                .orElse(null);
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public MarketPayOrderEntity lockMarketPayOrder(GroupBuyOrderAggregate groupBuyOrderAggregate) {
+        // 判断是否有团，如果有团则更新，无团则新增
+        UserEntity userEntity = groupBuyOrderAggregate.getUserEntity();
+        PayActivityEntity payActivityEntity = groupBuyOrderAggregate.getPayActivityEntity();
+        PayDiscountEntity payDiscountEntity = groupBuyOrderAggregate.getPayDiscountEntity();
+        // 判断是否有团 - teamId 为空 - 新团、为不空 - 老团
+        String teamId = payActivityEntity.getTeamId();
+        if (StrUtil.isBlank(teamId)) {
+            // 使用 RandomStringUtils.randomNumeric 替代公司里使用的雪花算法UUID
+            teamId = RandomStringUtils.randomNumeric(8);
+            // 构建拼团订单
+            GroupBuyOrder groupBuyOrder = new GroupBuyOrder();
+            groupBuyOrder.setTeamId(teamId);
+            groupBuyOrder.setActivityId(payActivityEntity.getActivityId());
+            groupBuyOrder.setSource(payDiscountEntity.getSource());
+            groupBuyOrder.setChannel(payDiscountEntity.getChannel());
+            groupBuyOrder.setOriginalPrice(payDiscountEntity.getOriginalPrice());
+            groupBuyOrder.setDeductionPrice(payDiscountEntity.getDeductionPrice());
+            groupBuyOrder.setPayPrice(payDiscountEntity.getOriginalPrice().subtract(payDiscountEntity.getDeductionPrice()));
+            groupBuyOrder.setTargetCount(payActivityEntity.getTargetCount());
+            groupBuyOrder.setCompleteCount(0);
+            groupBuyOrder.setLockCount(1);
+            groupBuyOrder.setStatus(0);
+            // 写入记录
+            groupBuyOrderMapper.saveGroupBuyOrder(groupBuyOrder);
+        } else {
+            // 更新记录 - 如果更新记录不等于1，则表示拼团已满，抛出异常
+            int updateAddTargetCount = groupBuyOrderMapper.updateAddLockCount(teamId);
+            if (1 != updateAddTargetCount) {
+                throw new AppException(ResponseCode.E0005);
+            }
+        }
+        // 使用 RandomStringUtils.randomNumeric 替代公司里使用的雪花算法UUID
+        String orderId = String.valueOf(idGeneratorFactory.nextId(Constants.Ids.SnowFlake));
+        GroupBuyOrderList groupBuyOrderListReq = new GroupBuyOrderList();
+        groupBuyOrderListReq.setUserId(userEntity.getUserId());
+        groupBuyOrderListReq.setTeamId(teamId);
+        groupBuyOrderListReq.setOrderId(orderId);
+        groupBuyOrderListReq.setActivityId(payActivityEntity.getActivityId());
+        groupBuyOrderListReq.setStartTime(payActivityEntity.getStartTime());
+        groupBuyOrderListReq.setEndTime(payActivityEntity.getEndTime());
+        groupBuyOrderListReq.setGoodsId(payDiscountEntity.getGoodsId());
+        groupBuyOrderListReq.setSource(payDiscountEntity.getSource());
+        groupBuyOrderListReq.setChannel(payDiscountEntity.getChannel());
+        groupBuyOrderListReq.setOriginalPrice(payDiscountEntity.getDeductionPrice());
+        groupBuyOrderListReq.setDeductionPrice(payDiscountEntity.getDeductionPrice());
+        groupBuyOrderListReq.setStatus(TradeOrderStatusVO.CREATE.getCode());
+        groupBuyOrderListReq.setOutTradeNo(payDiscountEntity.getOutTradeNo());
+        try {
+            // 写入拼团记录
+            groupBuyOrderListMapper.saveGroupBuyOrderList(groupBuyOrderListReq);
+        } catch (DuplicateKeyException e) {
+            throw new AppException(ResponseCode.INDEX_EXCEPTION);
+        }
+        return MarketPayOrderEntity.builder()
+                .orderId(orderId)
+                .deductionPrice(payDiscountEntity.getDeductionPrice())
+                .tradeOrderStatusVO(TradeOrderStatusVO.CREATE)
+                .build();
+    }
+}

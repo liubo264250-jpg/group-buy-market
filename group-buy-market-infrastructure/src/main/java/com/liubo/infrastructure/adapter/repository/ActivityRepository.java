@@ -45,8 +45,8 @@ public class ActivityRepository implements IActivityRepository {
     private DCCService dccService;
 
     @Override
-    public SCSkuActivityEntity querySCSkuActivityEntityBySCGoodsId(String source, String channel, String goodsId) {
-        ScSkuActivity scSkuActivityPO = scSkuActivityMapper.querySCSkuActivityBySCGoodsId(source, channel, goodsId);
+    public SCSkuActivityEntity querySCSkuActivityEntityBySCGoodsId(String source, String channel, String goodsId,Long activityId) {
+        ScSkuActivity scSkuActivityPO = scSkuActivityMapper.querySCSkuActivityBySCGoodsId(source, channel, goodsId,activityId);
         return Optional.ofNullable(scSkuActivityPO)
                 .map(item -> SCSkuActivityEntity.builder()
                         .activityId(item.getActivityId())

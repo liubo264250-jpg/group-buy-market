@@ -12,7 +12,7 @@ public interface IActivityRepository {
     /**
      * 查询渠道商品活动信息
      */
-    SCSkuActivityEntity querySCSkuActivityEntityBySCGoodsId(String source, String channel, String goodsId);
+    SCSkuActivityEntity querySCSkuActivityEntityBySCGoodsId(String source, String channel, String goodsId,Long activityId);
 
     /**
      * 查询拼团活动折扣信息

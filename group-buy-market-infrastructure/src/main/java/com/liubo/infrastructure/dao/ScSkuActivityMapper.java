@@ -14,7 +14,8 @@ public interface ScSkuActivityMapper extends BaseMapper<ScSkuActivity> {
 
     ScSkuActivity querySCSkuActivityBySCGoodsId(@Param("source") String source,
                                                 @Param("channel") String channel,
-                                                @Param("goodsId") String goodsId);
+                                                @Param("goodsId") String goodsId,
+                                                @Param("activityId") Long activityId);
 }
 
 

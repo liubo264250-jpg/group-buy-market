@@ -38,6 +38,7 @@ public class EndNode extends AbstractGroupBuyMarketSupport<MarketProductEntity, 
                 .endTime(groupBuyActivityDiscountVO.getEndTime())
                 .isVisible(visible)
                 .isEnable(enable)
+                .groupBuyActivityDisCountVO(groupBuyActivityDiscountVO)
                 .build();
     }
 
