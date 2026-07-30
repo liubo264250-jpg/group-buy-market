@@ -1,10 +1,11 @@
-package com.liubo.domain.trade.service;
+package com.liubo.domain.trade.service.lock;
 
 import com.liubo.domain.trade.adapter.repository.ITradeRepository;
 import com.liubo.domain.trade.model.aggregate.GroupBuyOrderAggregate;
 import com.liubo.domain.trade.model.entity.*;
 import com.liubo.domain.trade.model.valobj.GroupBuyProgressVO;
-import com.liubo.domain.trade.service.factory.TradeRuleFilterFactory;
+import com.liubo.domain.trade.service.ITradeOrderService;
+import com.liubo.domain.trade.service.lock.factory.TradeRuleFilterFactory;
 import com.liubo.types.design.framework.link.model2.chain.BusinessLinkedList;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
@@ -25,9 +26,9 @@ public class TradeOrderService implements ITradeOrderService {
     private BusinessLinkedList<TradeRuleCommandEntity, TradeRuleFilterFactory.DynamicContext, TradeRuleFilterBackEntity> tradeRuleFilter;
 
     @Override
-    public MarketPayOrderEntity queryNoPayMarketPayOrderByOutTradeNo(String userId, String outTradeNo) {
-        log.info("拼团交易-查询未支付营销订单:{} outTradeNo:{}", userId, outTradeNo);
-        return repository.queryNoPayMarketPayOrderByOutTradeNo(userId, outTradeNo);
+    public MarketPayOrderEntity queryMarketPayOrderByOutTradeNo(String userId, String outTradeNo) {
+        log.info("拼团交易-查询支付营销订单:{} outTradeNo:{}", userId, outTradeNo);
+        return repository.queryMarketPayOrderByOutTradeNo(userId, outTradeNo);
     }
 
     @Override

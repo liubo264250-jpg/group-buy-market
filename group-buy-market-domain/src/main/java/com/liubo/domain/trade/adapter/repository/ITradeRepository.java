@@ -1,7 +1,9 @@
 package com.liubo.domain.trade.adapter.repository;
 
 import com.liubo.domain.trade.model.aggregate.GroupBuyOrderAggregate;
+import com.liubo.domain.trade.model.aggregate.GroupBuyTeamSettlementAggregate;
 import com.liubo.domain.trade.model.entity.GroupBuyActivityEntity;
+import com.liubo.domain.trade.model.entity.GroupBuyTeamEntity;
 import com.liubo.domain.trade.model.entity.MarketPayOrderEntity;
 import com.liubo.domain.trade.model.valobj.GroupBuyProgressVO;
 
@@ -10,7 +12,7 @@ import com.liubo.domain.trade.model.valobj.GroupBuyProgressVO;
  * 2026/7/27 08:53
  */
 public interface ITradeRepository {
-    MarketPayOrderEntity queryNoPayMarketPayOrderByOutTradeNo(String userId, String outTradeNo);
+    MarketPayOrderEntity queryMarketPayOrderByOutTradeNo(String userId, String outTradeNo);
 
     GroupBuyProgressVO queryGroupBuyProgress(String teamId);
 
@@ -19,4 +21,8 @@ public interface ITradeRepository {
     GroupBuyActivityEntity queryGroupBuyActivityEntityByActivityId(Long activityId);
 
     Integer queryOrderCountByActivityId(Long activityId, String userId);
+
+    GroupBuyTeamEntity queryGroupBuyTeamByTeamId(String teamId);
+
+    void settlementMarketPayOrder(GroupBuyTeamSettlementAggregate groupBuyTeamSettlementAggregate);
 }

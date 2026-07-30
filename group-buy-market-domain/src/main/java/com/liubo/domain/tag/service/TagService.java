@@ -29,6 +29,13 @@ public class TagService implements ITagService {
         // 数据写入记录
         List<String> userIdList = new ArrayList<String>() {{
             add("liubo");
+            add("liubo1");
+            add("liubo2");
+            add("liubo3");
+            add("liubo4");
+            add("liubo5");
+            add("liub6");
+            add("liub7");
         }};
         // 新增人群标签
         for (String userId : userIdList) {

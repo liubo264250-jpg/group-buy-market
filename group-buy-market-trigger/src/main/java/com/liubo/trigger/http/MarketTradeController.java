@@ -59,8 +59,8 @@ public class MarketTradeController implements IMarketTradeService {
                         .build();
             }
             // 查询 outTradeNo 是否已经存在交易记录
-            MarketPayOrderEntity marketPayOrderEntity = tradeOrderService.queryNoPayMarketPayOrderByOutTradeNo(userId, outTradeNo);
-            if (marketPayOrderEntity != null) {
+            MarketPayOrderEntity marketPayOrderEntity = tradeOrderService.queryMarketPayOrderByOutTradeNo(userId, outTradeNo);
+            if (marketPayOrderEntity != null && marketPayOrderEntity.isNoPayTradeOrder()) {
                 LockMarketPayOrderResponseDTO lockMarketPayOrderResponseDTO = LockMarketPayOrderResponseDTO.builder()
                         .orderId(marketPayOrderEntity.getOrderId())
                         .deductionPrice(marketPayOrderEntity.getDeductionPrice())

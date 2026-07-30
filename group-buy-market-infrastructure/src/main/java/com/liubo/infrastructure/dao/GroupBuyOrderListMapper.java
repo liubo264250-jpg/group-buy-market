@@ -4,6 +4,8 @@ import com.liubo.infrastructure.dao.po.GroupBuyOrderList;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import org.apache.ibatis.annotations.Param;
 
+import java.util.List;
+
 /**
 * @author liubo
 * @description 针对表【group_buy_order_list】的数据库操作Mapper
@@ -12,9 +14,13 @@ import org.apache.ibatis.annotations.Param;
 */
 public interface GroupBuyOrderListMapper extends BaseMapper<GroupBuyOrderList> {
 
-    GroupBuyOrderList queryNoPayMarketPayOrderByOutTradeNo(@Param("userId") String userId, @Param("outTradeNo") String outTradeNo);
+    GroupBuyOrderList queryMarketPayOrderByOutTradeNo(@Param("userId") String userId, @Param("outTradeNo") String outTradeNo);
 
     Integer queryOrderCountByActivityId(@Param("activityId") Long activityId, @Param("userId") String userId);
+
+    int updateOrderStatus(@Param("userId") String userId, @Param("outTradeNo") String outTradeNo, @Param("status") Integer status);
+
+    List<String> queryGroupBuyCompleteOrderOutTradeNoListByTeamId(@Param("teamId") String teamId);
 
     void saveGroupBuyOrderList(GroupBuyOrderList groupBuyOrderList);
 }

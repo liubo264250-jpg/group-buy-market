@@ -26,7 +26,15 @@ public class MarketPayOrderEntity {
      */
     private BigDecimal deductionPrice;
     /**
+     * 拼团id
+     */
+    private String teamId;
+    /**
      * 交易订单状态
      */
     private TradeOrderStatusVO tradeOrderStatusVO;
+
+    public boolean isNoPayTradeOrder(){
+        return TradeOrderStatusVO.CREATE.equals(this.tradeOrderStatusVO);
+    }
 }

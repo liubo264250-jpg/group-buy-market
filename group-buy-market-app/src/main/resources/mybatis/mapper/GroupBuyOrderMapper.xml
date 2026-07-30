@@ -51,4 +51,25 @@
         where team_id = #{teamId}
           and lock_count + 1 &lt;= target_count
     </update>
+
+    <select id="queryGroupBuyTeamByTeamId" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List"/>
+        from group_buy_order
+        where team_id = #{teamId}
+    </select>
+
+    <update id="updateAddCompleteCount">
+        update group_buy_order
+        set complete_count = complete_count + 1,
+            update_time    = now()
+        where team_id = #{teamId} and complete_count <![CDATA[ < ]]> target_count
+    </update>
+
+    <update id="updateOrderStatus">
+        update group_buy_order
+        set status      = #{status},
+            update_time = now()
+        where team_id = #{teamId}
+    </update>
 </mapper>

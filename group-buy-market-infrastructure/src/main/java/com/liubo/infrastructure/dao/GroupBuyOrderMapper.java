@@ -14,9 +14,15 @@ public interface GroupBuyOrderMapper extends BaseMapper<GroupBuyOrder> {
 
     GroupBuyOrder queryGroupBuyProgress(@Param("teamId") String teamId);
 
+    GroupBuyOrder queryGroupBuyTeamByTeamId(@Param("teamId") String teamId);
+
     void saveGroupBuyOrder(GroupBuyOrder groupBuyOrder);
 
     int updateAddLockCount(@Param("teamId") String teamId);
+
+    int updateAddCompleteCount(@Param("teamId") String teamId);
+
+    int updateOrderStatus(@Param("teamId") String teamId, @Param("status") Integer status);
 }
 
 

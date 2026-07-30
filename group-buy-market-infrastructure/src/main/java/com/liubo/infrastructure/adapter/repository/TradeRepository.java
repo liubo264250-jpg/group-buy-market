@@ -1,20 +1,21 @@
 package com.liubo.infrastructure.adapter.repository;
 
 import cn.hutool.core.util.StrUtil;
+import com.alibaba.fastjson.JSON;
 import com.liubo.domain.support.IdGeneratorFactory;
 import com.liubo.domain.trade.adapter.repository.ITradeRepository;
 import com.liubo.domain.trade.model.aggregate.GroupBuyOrderAggregate;
+import com.liubo.domain.trade.model.aggregate.GroupBuyTeamSettlementAggregate;
 import com.liubo.domain.trade.model.entity.*;
-import com.liubo.domain.trade.model.valobj.ActivityStatusVO;
-import com.liubo.domain.trade.model.valobj.GroupBuyProgressVO;
-import com.liubo.domain.trade.model.valobj.GroupTypeVO;
-import com.liubo.domain.trade.model.valobj.TradeOrderStatusVO;
+import com.liubo.domain.trade.model.valobj.*;
 import com.liubo.infrastructure.dao.GroupBuyActivityMapper;
 import com.liubo.infrastructure.dao.GroupBuyOrderListMapper;
 import com.liubo.infrastructure.dao.GroupBuyOrderMapper;
+import com.liubo.infrastructure.dao.NotifyTaskMapper;
 import com.liubo.infrastructure.dao.po.GroupBuyActivity;
 import com.liubo.infrastructure.dao.po.GroupBuyOrder;
 import com.liubo.infrastructure.dao.po.GroupBuyOrderList;
+import com.liubo.infrastructure.dao.po.NotifyTask;
 import com.liubo.types.common.Constants;
 import com.liubo.types.enums.ResponseCode;
 import com.liubo.types.exception.AppException;
@@ -24,6 +25,8 @@ import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.HashMap;
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -45,12 +48,16 @@ public class TradeRepository implements ITradeRepository {
     @Resource
     private IdGeneratorFactory idGeneratorFactory;
 
+    @Resource
+    private NotifyTaskMapper notifyTaskMapper;
+
 
     @Override
-    public MarketPayOrderEntity queryNoPayMarketPayOrderByOutTradeNo(String userId, String outTradeNo) {
-        GroupBuyOrderList groupBuyOrderList = groupBuyOrderListMapper.queryNoPayMarketPayOrderByOutTradeNo(userId, outTradeNo);
+    public MarketPayOrderEntity queryMarketPayOrderByOutTradeNo(String userId, String outTradeNo) {
+        GroupBuyOrderList groupBuyOrderList = groupBuyOrderListMapper.queryMarketPayOrderByOutTradeNo(userId, outTradeNo);
         return Optional.ofNullable(groupBuyOrderList)
                 .map(item -> MarketPayOrderEntity.builder()
+                        .teamId(item.getTeamId())
                         .orderId(item.getOrderId())
                         .deductionPrice(item.getDeductionPrice())
                         .tradeOrderStatusVO(TradeOrderStatusVO.getByCode(item.getStatus()))
@@ -156,5 +163,72 @@ public class TradeRepository implements ITradeRepository {
     @Override
     public Integer queryOrderCountByActivityId(Long activityId, String userId) {
         return groupBuyOrderListMapper.queryOrderCountByActivityId(activityId, userId);
+    }
+
+    @Override
+    public GroupBuyTeamEntity queryGroupBuyTeamByTeamId(String teamId) {
+        GroupBuyOrder groupBuyOrder = groupBuyOrderMapper.queryGroupBuyTeamByTeamId(teamId);
+        return Optional.ofNullable(groupBuyOrder)
+                .map(item -> GroupBuyTeamEntity.builder()
+                        .teamId(item.getTeamId())
+                        .activityId(item.getActivityId())
+                        .source(item.getSource())
+                        .channel(item.getChannel())
+                        .originalPrice(item.getOriginalPrice())
+                        .deductionPrice(item.getDeductionPrice())
+                        .payPrice(item.getPayPrice())
+                        .targetCount(item.getTargetCount())
+                        .completeCount(item.getCompleteCount())
+                        .lockCount(item.getLockCount())
+                        .status(GroupBuyTeamStatusVO.getByCode(item.getStatus()))
+                        .build())
+                .orElse(null);
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void settlementMarketPayOrder(GroupBuyTeamSettlementAggregate groupBuyTeamSettlementAggregate) {
+        UserEntity userEntity = groupBuyTeamSettlementAggregate.getUserEntity();
+        GroupBuyTeamEntity groupBuyTeamEntity = groupBuyTeamSettlementAggregate.getGroupBuyTeamEntity();
+        TradePaySuccessEntity tradePaySuccessEntity = groupBuyTeamSettlementAggregate.getTradePaySuccessEntity();
+        String userId = userEntity.getUserId();
+        String outTradeNo = tradePaySuccessEntity.getOutTradeNo();
+        String teamId = groupBuyTeamEntity.getTeamId();
+        // 更新拼团订单明细状态为消费完成
+        int updateOrderListStatusCount = groupBuyOrderListMapper.updateOrderStatus(userId, outTradeNo, TradeOrderStatusVO.COMPLETE.getCode());
+        if (1 != updateOrderListStatusCount) {
+            throw new AppException(ResponseCode.E0005);
+        }
+        // 更新拼团拼团完成数量+1
+        int updateAddCount = groupBuyOrderMapper.updateAddCompleteCount(teamId);
+        if (1 != updateAddCount) {
+            throw new AppException(ResponseCode.E0005);
+        }
+
+        // 判断是否拼团完成，拼团完成发送消息
+        // 3. 更新拼团完成状态
+        if (groupBuyTeamEntity.getTargetCount() - groupBuyTeamEntity.getCompleteCount() == 1) {
+            int updateOrderStatusCount = groupBuyOrderMapper.updateOrderStatus(groupBuyTeamEntity.getTeamId(), GroupBuyTeamStatusVO.SUCCESS.getCode());
+            if (1 != updateOrderStatusCount) {
+                throw new AppException(ResponseCode.E0005);
+            }
+
+            // 查询拼团交易完成外部单号列表
+            List<String> outTradeNoList = groupBuyOrderListMapper.queryGroupBuyCompleteOrderOutTradeNoListByTeamId(groupBuyTeamEntity.getTeamId());
+
+            // 拼团完成写入回调任务记录
+            NotifyTask notifyTask = new NotifyTask();
+            notifyTask.setActivityId(groupBuyTeamEntity.getActivityId());
+            notifyTask.setTeamId(groupBuyTeamEntity.getTeamId());
+            notifyTask.setNotifyUrl("暂无");
+            notifyTask.setNotifyCount(0);
+            notifyTask.setNotifyStatus(0);
+            notifyTask.setParameterJson(JSON.toJSONString(new HashMap<String, Object>() {{
+                put("teamId", groupBuyTeamEntity.getTeamId());
+                put("outTradeNoList", outTradeNoList);
+            }}));
+
+            notifyTaskMapper.saveNotifyTask(notifyTask);
+        }
     }
 }

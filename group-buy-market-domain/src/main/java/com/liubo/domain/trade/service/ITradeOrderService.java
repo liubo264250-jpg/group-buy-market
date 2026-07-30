@@ -12,13 +12,13 @@ import com.liubo.domain.trade.model.valobj.GroupBuyProgressVO;
  */
 public interface ITradeOrderService {
     /**
-     * 查询未支付的拼团订单
+     * 查询拼团订单
      *
      * @param userId
      * @param outTradeNo
      * @return
      */
-    MarketPayOrderEntity queryNoPayMarketPayOrderByOutTradeNo(String userId, String outTradeNo);
+    MarketPayOrderEntity queryMarketPayOrderByOutTradeNo(String userId, String outTradeNo);
 
     /**
      * 查询拼团进度
