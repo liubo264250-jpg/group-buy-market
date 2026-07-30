@@ -36,4 +36,11 @@
         where activity_id = #{activityId}
         and status = 1
     </select>
+
+    <select id="queryGroupBuyActivityByActivityId" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List"/>
+        from group_buy_activity
+        where activity_id = #{activityId}
+    </select>
 </mapper>

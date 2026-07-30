@@ -2,16 +2,17 @@ package com.liubo.infrastructure.adapter.repository;
 
 import cn.hutool.core.util.StrUtil;
 import com.liubo.domain.support.IdGeneratorFactory;
-import com.liubo.domain.trade.adapter.repository.ITradeOrderRepository;
+import com.liubo.domain.trade.adapter.repository.ITradeRepository;
 import com.liubo.domain.trade.model.aggregate.GroupBuyOrderAggregate;
-import com.liubo.domain.trade.model.entity.MarketPayOrderEntity;
-import com.liubo.domain.trade.model.entity.PayActivityEntity;
-import com.liubo.domain.trade.model.entity.PayDiscountEntity;
-import com.liubo.domain.trade.model.entity.UserEntity;
+import com.liubo.domain.trade.model.entity.*;
+import com.liubo.domain.trade.model.valobj.ActivityStatusVO;
 import com.liubo.domain.trade.model.valobj.GroupBuyProgressVO;
+import com.liubo.domain.trade.model.valobj.GroupTypeVO;
 import com.liubo.domain.trade.model.valobj.TradeOrderStatusVO;
+import com.liubo.infrastructure.dao.GroupBuyActivityMapper;
 import com.liubo.infrastructure.dao.GroupBuyOrderListMapper;
 import com.liubo.infrastructure.dao.GroupBuyOrderMapper;
+import com.liubo.infrastructure.dao.po.GroupBuyActivity;
 import com.liubo.infrastructure.dao.po.GroupBuyOrder;
 import com.liubo.infrastructure.dao.po.GroupBuyOrderList;
 import com.liubo.types.common.Constants;
@@ -30,7 +31,10 @@ import java.util.Optional;
  * 2026/7/27 08:54
  */
 @Repository
-public class TradeOrderRepository implements ITradeOrderRepository {
+public class TradeRepository implements ITradeRepository {
+
+    @Resource
+    private GroupBuyActivityMapper groupBuyActivityMapper;
 
     @Resource
     private GroupBuyOrderListMapper groupBuyOrderListMapper;
@@ -39,7 +43,7 @@ public class TradeOrderRepository implements ITradeOrderRepository {
     private GroupBuyOrderMapper groupBuyOrderMapper;
 
     @Resource
-    private IdGeneratorFactory  idGeneratorFactory;
+    private IdGeneratorFactory idGeneratorFactory;
 
 
     @Override
@@ -86,7 +90,7 @@ public class TradeOrderRepository implements ITradeOrderRepository {
             groupBuyOrder.setChannel(payDiscountEntity.getChannel());
             groupBuyOrder.setOriginalPrice(payDiscountEntity.getOriginalPrice());
             groupBuyOrder.setDeductionPrice(payDiscountEntity.getDeductionPrice());
-            groupBuyOrder.setPayPrice(payDiscountEntity.getOriginalPrice().subtract(payDiscountEntity.getDeductionPrice()));
+            groupBuyOrder.setPayPrice(payDiscountEntity.getPayPrice());
             groupBuyOrder.setTargetCount(payActivityEntity.getTargetCount());
             groupBuyOrder.setCompleteCount(0);
             groupBuyOrder.setLockCount(1);
@@ -112,7 +116,7 @@ public class TradeOrderRepository implements ITradeOrderRepository {
         groupBuyOrderListReq.setGoodsId(payDiscountEntity.getGoodsId());
         groupBuyOrderListReq.setSource(payDiscountEntity.getSource());
         groupBuyOrderListReq.setChannel(payDiscountEntity.getChannel());
-        groupBuyOrderListReq.setOriginalPrice(payDiscountEntity.getDeductionPrice());
+        groupBuyOrderListReq.setOriginalPrice(payDiscountEntity.getOriginalPrice());
         groupBuyOrderListReq.setDeductionPrice(payDiscountEntity.getDeductionPrice());
         groupBuyOrderListReq.setStatus(TradeOrderStatusVO.CREATE.getCode());
         groupBuyOrderListReq.setOutTradeNo(payDiscountEntity.getOutTradeNo());
@@ -127,5 +131,30 @@ public class TradeOrderRepository implements ITradeOrderRepository {
                 .deductionPrice(payDiscountEntity.getDeductionPrice())
                 .tradeOrderStatusVO(TradeOrderStatusVO.CREATE)
                 .build();
+    }
+
+    @Override
+    public GroupBuyActivityEntity queryGroupBuyActivityEntityByActivityId(Long activityId) {
+        GroupBuyActivity groupBuyActivity = groupBuyActivityMapper.queryGroupBuyActivityByActivityId(activityId);
+        return Optional.ofNullable(groupBuyActivity)
+                .map(item -> GroupBuyActivityEntity.builder()
+                        .activityId(item.getActivityId())
+                        .discountId(item.getDiscountId())
+                        .groupType(GroupTypeVO.getByCode(item.getGroupType()))
+                        .takeLimitCount(item.getTakeLimitCount())
+                        .target(item.getTarget())
+                        .validTime(item.getValidTime())
+                        .status(ActivityStatusVO.getByCode(item.getStatus()))
+                        .startTime(item.getStartTime())
+                        .endTime(item.getEndTime())
+                        .tagId(item.getTagId())
+                        .tagScope(item.getTagScope())
+                        .build())
+                .orElse(null);
+    }
+
+    @Override
+    public Integer queryOrderCountByActivityId(Long activityId, String userId) {
+        return groupBuyOrderListMapper.queryOrderCountByActivityId(activityId, userId);
     }
 }

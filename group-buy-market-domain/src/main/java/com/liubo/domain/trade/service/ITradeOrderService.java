@@ -13,6 +13,7 @@ import com.liubo.domain.trade.model.valobj.GroupBuyProgressVO;
 public interface ITradeOrderService {
     /**
      * 查询未支付的拼团订单
+     *
      * @param userId
      * @param outTradeNo
      * @return
@@ -21,6 +22,7 @@ public interface ITradeOrderService {
 
     /**
      * 查询拼团进度
+     *
      * @param teamId
      * @return
      */
@@ -28,10 +30,11 @@ public interface ITradeOrderService {
 
     /**
      * 锁定营销优惠支付订单
-     * @param build
-     * @param build1
-     * @param build2
+     *
+     * @param userEntity
+     * @param payActivityEntity
+     * @param payDiscountEntity
      * @return
      */
-    MarketPayOrderEntity lockMarketPayOrder(UserEntity build, PayActivityEntity build1, PayDiscountEntity build2);
+    MarketPayOrderEntity lockMarketPayOrder(UserEntity userEntity, PayActivityEntity payActivityEntity, PayDiscountEntity payDiscountEntity) throws Exception;
 }

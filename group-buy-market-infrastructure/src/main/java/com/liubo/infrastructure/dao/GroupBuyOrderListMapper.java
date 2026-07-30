@@ -14,6 +14,8 @@ public interface GroupBuyOrderListMapper extends BaseMapper<GroupBuyOrderList> {
 
     GroupBuyOrderList queryNoPayMarketPayOrderByOutTradeNo(@Param("userId") String userId, @Param("outTradeNo") String outTradeNo);
 
+    Integer queryOrderCountByActivityId(@Param("activityId") Long activityId, @Param("userId") String userId);
+
     void saveGroupBuyOrderList(GroupBuyOrderList groupBuyOrderList);
 }
 

@@ -39,6 +39,7 @@ public class DefaultActivityStrategyFactory {
         private GroupBuyActivityDisCountVO groupBuyActivityDisCountVO;
         private SkuVO skuVO;
         private BigDecimal deductionPrice;
+        private BigDecimal payPrice;
         boolean enable;
         boolean visible;
     }

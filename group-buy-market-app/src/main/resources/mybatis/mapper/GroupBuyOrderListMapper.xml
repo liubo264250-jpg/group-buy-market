@@ -51,4 +51,11 @@
             #{deductionPrice}, #{status}, #{outTradeNo},now(),now()
         )
     </insert>
+
+    <select id="queryOrderCountByActivityId" resultType="java.lang.Integer">
+        select count(1)
+        from group_buy_order_list
+        where activity_id = #{activityId}
+        and user_id = #{userId}
+    </select>
 </mapper>

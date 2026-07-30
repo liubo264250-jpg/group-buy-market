@@ -13,6 +13,8 @@ import org.apache.ibatis.annotations.Param;
 public interface GroupBuyActivityMapper extends BaseMapper<GroupBuyActivity> {
 
     GroupBuyActivity queryValidGroupBuyActivityId(@Param("activityId") Long activityId);
+
+    GroupBuyActivity queryGroupBuyActivityByActivityId(@Param("activityId") Long activityId);
 }
 
 

@@ -7,6 +7,7 @@ import com.liubo.infrastructure.dao.CrowdTagsJobMapper;
 import com.liubo.infrastructure.dao.CrowdTagsMapper;
 import com.liubo.infrastructure.redis.IRedisService;
 import jakarta.annotation.Resource;
+import lombok.extern.slf4j.Slf4j;
 import org.redisson.api.RBitSet;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Repository;
@@ -16,6 +17,7 @@ import org.springframework.stereotype.Repository;
  * 2026/7/25 14:39
  */
 @Repository
+@Slf4j
 public class TagRepository implements ITagRepository {
 
     @Resource
@@ -42,6 +44,7 @@ public class TagRepository implements ITagRepository {
             RBitSet bitSet = redisService.getBitSet(tagId);
             bitSet.set(redisService.getIndexFromUserId(userId),true);
         } catch (DuplicateKeyException e) {
+            log.error("addCrowdTagsUserId error:",e);
         }
     }
 
