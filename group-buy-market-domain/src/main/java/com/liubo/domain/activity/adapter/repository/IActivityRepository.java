@@ -1,8 +1,12 @@
 package com.liubo.domain.activity.adapter.repository;
 
 import com.liubo.domain.activity.model.entity.SCSkuActivityEntity;
+import com.liubo.domain.activity.model.entity.UserGroupBuyOrderDetailEntity;
 import com.liubo.domain.activity.model.valobj.GroupBuyActivityDisCountVO;
 import com.liubo.domain.activity.model.valobj.SkuVO;
+import com.liubo.domain.activity.model.valobj.TeamStatisticVO;
+
+import java.util.List;
 
 /**
  * @author 68
@@ -38,4 +42,10 @@ public interface IActivityRepository {
      * 判断是否降级
      */
     boolean downgradeSwitch();
+
+    List<UserGroupBuyOrderDetailEntity> queryInProgressUserGroupBuyOrderDetailListByOwner(Long activityId, String userId, int ownerCount);
+
+    List<UserGroupBuyOrderDetailEntity> queryInProgressUserGroupBuyOrderDetailListByRandom(Long activityId, String userId, int randomCount);
+
+    TeamStatisticVO queryTeamStatisticByActivityId(Long activityId);
 }

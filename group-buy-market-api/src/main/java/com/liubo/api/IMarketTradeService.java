@@ -2,6 +2,8 @@ package com.liubo.api;
 
 import com.liubo.api.dto.LockMarketPayOrderRequestDTO;
 import com.liubo.api.dto.LockMarketPayOrderResponseDTO;
+import com.liubo.api.dto.SettlementMarketPayOrderRequestDTO;
+import com.liubo.api.dto.SettlementMarketPayOrderResponseDTO;
 import com.liubo.api.response.Response;
 
 /**
@@ -15,4 +17,5 @@ public interface IMarketTradeService {
      * @return
      */
     Response<LockMarketPayOrderResponseDTO> lockMarketPayOrder(LockMarketPayOrderRequestDTO request);
+    Response<SettlementMarketPayOrderResponseDTO> settlementMarketPayOrder(SettlementMarketPayOrderRequestDTO request);
 }

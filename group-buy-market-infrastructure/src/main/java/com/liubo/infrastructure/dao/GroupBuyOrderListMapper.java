@@ -23,6 +23,12 @@ public interface GroupBuyOrderListMapper extends BaseMapper<GroupBuyOrderList> {
 
     List<String> queryGroupBuyCompleteOrderOutTradeNoListByTeamId(@Param("teamId") String teamId);
 
+    List<GroupBuyOrderList> queryInProgressUserGroupBuyOrderDetailListByUserId(@Param("activityId") Long activityId, @Param("userId") String userId, @Param("ownerCount") int ownerCount);
+
+    List<GroupBuyOrderList> queryInProgressUserGroupBuyOrderDetailListByRandom(@Param("activityId") Long activityId, @Param("userId") String userId, @Param("limitCount") int limitCount);
+
+    List<GroupBuyOrderList> queryInProgressUserGroupBuyOrderDetailListByActivityId(@Param("activityId") Long activityId);
+
     void saveGroupBuyOrderList(GroupBuyOrderList groupBuyOrderList);
 }
 

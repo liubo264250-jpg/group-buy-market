@@ -76,4 +76,46 @@
             update_time = now()
         where team_id = #{teamId}
     </update>
+
+    <!-- 批量查询队伍进度，teamIds IN 查询 -->
+    <select id="queryGroupBuyProgressByTeamIds" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List"/>
+        from group_buy_order
+        where team_id in
+        <foreach collection="teamIds" item="teamId" open="(" separator="," close=")">
+            #{teamId}
+        </foreach>
+    </select>
+
+    <!-- 统计队伍总数 -->
+    <select id="queryAllTeamCount" resultType="java.lang.Integer">
+        select count(1)
+        from group_buy_order
+        where team_id in
+        <foreach collection="teamIds" item="teamId" open="(" separator="," close=")">
+            #{teamId}
+        </foreach>
+    </select>
+
+    <!-- 统计已完成（status=1）的队伍数 -->
+    <select id="queryAllTeamCompleteCount" resultType="java.lang.Integer">
+        select count(1)
+        from group_buy_order
+        where team_id in
+        <foreach collection="teamIds" item="teamId" open="(" separator="," close=")">
+            #{teamId}
+        </foreach>
+          and status = 1
+    </select>
+
+    <!-- 统计队伍中的总参与用户数（lock_count 累加） -->
+    <select id="queryAllUserCount" resultType="java.lang.Integer">
+        select sum(lock_count)
+        from group_buy_order
+        where team_id in
+        <foreach collection="teamIds" item="teamId" open="(" separator="," close=")">
+            #{teamId}
+        </foreach>
+    </select>
 </mapper>
