@@ -51,6 +51,7 @@ public class MarketTradeController implements IMarketTradeService {
             Long activityId = request.getActivityId();
             String outTradeNo = request.getOutTradeNo();
             String teamId = request.getTeamId();
+            String notifyUrl = request.getNotifyUrl();
             log.info("营销交易锁单:{} LockMarketPayOrderRequestDTO:{}", userId, JSON.toJSONString(request));
             if (ObjUtil.hasEmpty(userId, source, channel, goodsId, activityId, outTradeNo)) {
                 return Response.<LockMarketPayOrderResponseDTO>builder()
@@ -107,6 +108,7 @@ public class MarketTradeController implements IMarketTradeService {
                             .endTime(groupBuyActivityDiscountVO.getEndTime())
                             .targetCount(groupBuyActivityDiscountVO.getTarget())
                             .validTime(groupBuyActivityDiscountVO.getValidTime())
+                            .notifyUrl(notifyUrl)
                             .build(),
                     PayDiscountEntity.builder()
                             .source(source)

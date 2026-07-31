@@ -28,6 +28,6 @@ public class TradeSettlementRuleFilterBackEntity {
     private GroupBuyTeamStatusVO status;
     private String outTradeNo;
     private Date validStartTime;
-
     private Date validEndTime;
+    private String notifyUrl;
 }

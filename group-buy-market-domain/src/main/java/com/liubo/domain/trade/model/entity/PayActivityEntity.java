@@ -36,4 +36,8 @@ public class PayActivityEntity {
      * 有效期时间
      */
     private Integer validTime;
+    /**
+     * 回调地址
+     */
+    private String notifyUrl;
 }

@@ -1,0 +1,25 @@
+package com.liubo.trigger.http;
+
+import com.alibaba.fastjson.JSON;
+import com.liubo.api.dto.NotifyRequestDTO;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.bind.annotation.RestController;
+
+/**
+ * @author 68
+ * 2026/7/31 21:07
+ */
+@Slf4j
+@RestController()
+@RequestMapping("/api/v1/test/")
+public class TestApiClientController {
+    @RequestMapping(value = "group_buy_notify", method = RequestMethod.POST)
+    public String groupBuyNotify(@RequestBody NotifyRequestDTO notifyRequestDTO) {
+        log.info("模拟测试第三方服务接收拼团回调 {}", JSON.toJSONString(notifyRequestDTO));
+
+        return "success";
+    }
+}

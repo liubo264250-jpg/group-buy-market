@@ -5,7 +5,11 @@ import com.liubo.domain.trade.model.aggregate.GroupBuyTeamSettlementAggregate;
 import com.liubo.domain.trade.model.entity.GroupBuyActivityEntity;
 import com.liubo.domain.trade.model.entity.GroupBuyTeamEntity;
 import com.liubo.domain.trade.model.entity.MarketPayOrderEntity;
+import com.liubo.domain.trade.model.entity.NotifyTaskEntity;
 import com.liubo.domain.trade.model.valobj.GroupBuyProgressVO;
+import com.liubo.domain.trade.model.valobj.NotifyStatusVO;
+
+import java.util.List;
 
 /**
  * @author 68
@@ -27,4 +31,8 @@ public interface ITradeRepository {
     void settlementMarketPayOrder(GroupBuyTeamSettlementAggregate groupBuyTeamSettlementAggregate);
 
     boolean isSCBlackIntercept(String source, String channel);
+
+    List<NotifyTaskEntity> queryUnExecutedNotifyTaskList(String teamId);
+
+    int updateNotifyTaskStatus(String teamId, NotifyStatusVO notifyStatusVO);
 }

@@ -30,4 +30,21 @@
             #{notifyStatus}, #{parameterJson}, now(), now()
         )
     </insert>
+
+    <select id="queryUnExecutedNotifyTaskList" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List"/>
+        from notify_task
+        where notify_status = 0
+        <if test="teamId != null and teamId != ''">
+            and team_id = #{teamId}
+        </if>
+    </select>
+
+    <update id="updateNotifyTaskStatus">
+        update notify_task
+        set notify_status = #{notifyStatus},
+            update_time   = now()
+        where team_id = #{teamId}
+    </update>
 </mapper>

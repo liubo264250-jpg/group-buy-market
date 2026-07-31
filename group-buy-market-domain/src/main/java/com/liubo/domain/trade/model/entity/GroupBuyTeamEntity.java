@@ -76,4 +76,9 @@ public class GroupBuyTeamEntity {
     private Date validStartTime;
 
     private Date validEndTime;
+
+    /**
+     * 回调接口
+     */
+    private String notifyUrl;
 }

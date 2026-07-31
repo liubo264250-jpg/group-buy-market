@@ -101,6 +101,12 @@ public class GroupBuyOrder {
     private Date validEndTime;
 
     /**
+     * 回调接口
+     */
+    @TableField(value = "notify_url")
+    private String notifyUrl;
+
+    /**
      * 创建时间
      */
     @TableField(value = "create_time")

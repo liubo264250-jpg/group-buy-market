@@ -31,6 +31,7 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 /**
  * @author 68
@@ -113,6 +114,7 @@ public class TradeRepository implements ITradeRepository {
             groupBuyOrder.setStatus(0);
             groupBuyOrder.setValidStartTime(validStartTime);
             groupBuyOrder.setValidEndTime(validEndTime);
+            groupBuyOrder.setNotifyUrl(payActivityEntity.getNotifyUrl());
             // 写入记录
             groupBuyOrderMapper.saveGroupBuyOrder(groupBuyOrder);
         } else {
@@ -194,6 +196,7 @@ public class TradeRepository implements ITradeRepository {
                         .status(GroupBuyTeamStatusVO.getByCode(item.getStatus()))
                         .validStartTime(item.getValidStartTime())
                         .validEndTime(item.getValidEndTime())
+                        .notifyUrl(item.getNotifyUrl())
                         .build())
                 .orElse(null);
     }
@@ -234,7 +237,7 @@ public class TradeRepository implements ITradeRepository {
             NotifyTask notifyTask = new NotifyTask();
             notifyTask.setActivityId(groupBuyTeamEntity.getActivityId());
             notifyTask.setTeamId(groupBuyTeamEntity.getTeamId());
-            notifyTask.setNotifyUrl("暂无");
+            notifyTask.setNotifyUrl(groupBuyTeamEntity.getNotifyUrl());
             notifyTask.setNotifyCount(0);
             notifyTask.setNotifyStatus(0);
             notifyTask.setParameterJson(JSON.toJSONString(new HashMap<String, Object>() {{
@@ -249,5 +252,25 @@ public class TradeRepository implements ITradeRepository {
     @Override
     public boolean isSCBlackIntercept(String source, String channel) {
         return dccService.isSCBlackIntercept(source, channel);
+    }
+
+    @Override
+    public List<NotifyTaskEntity> queryUnExecutedNotifyTaskList(String teamId) {
+        List<NotifyTask> notifyTasks = notifyTaskMapper.queryUnExecutedNotifyTaskList(teamId);
+        return notifyTasks.stream()
+                .map(item -> NotifyTaskEntity.builder()
+                        .activityId(item.getActivityId())
+                        .teamId(item.getTeamId())
+                        .notifyUrl(item.getNotifyUrl())
+                        .notifyCount(item.getNotifyCount())
+                        .notifyStatus(NotifyStatusVO.getByCode(item.getNotifyStatus()))
+                        .parameterJson(item.getParameterJson())
+                        .build())
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    public int updateNotifyTaskStatus(String teamId, NotifyStatusVO notifyStatusVO) {
+        return notifyTaskMapper.updateNotifyTaskStatus(teamId, notifyStatusVO.getCode());
     }
 }
