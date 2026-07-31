@@ -1,8 +1,8 @@
 package com.liubo.domain.trade.service.lock.factory;
 
 import com.liubo.domain.trade.model.entity.GroupBuyActivityEntity;
-import com.liubo.domain.trade.model.entity.TradeRuleCommandEntity;
-import com.liubo.domain.trade.model.entity.TradeRuleFilterBackEntity;
+import com.liubo.domain.trade.model.entity.TradeLockRuleCommandEntity;
+import com.liubo.domain.trade.model.entity.TradeLockRuleFilterBackEntity;
 import com.liubo.domain.trade.service.lock.filter.ActivityUsabilityRuleFilter;
 import com.liubo.domain.trade.service.lock.filter.UserTakeLimitRuleFilter;
 import com.liubo.types.design.framework.link.model2.LinkArmory;
@@ -21,14 +21,14 @@ import org.springframework.stereotype.Service;
  */
 @Slf4j
 @Service
-public class TradeRuleFilterFactory {
+public class TradeLockRuleFilterFactory {
 
 
-    @Bean("tradeRuleFilter")
-    public BusinessLinkedList<TradeRuleCommandEntity, TradeRuleFilterFactory.DynamicContext, TradeRuleFilterBackEntity> tradeRuleFilter(
+    @Bean("tradeLockRuleFilter")
+    public BusinessLinkedList<TradeLockRuleCommandEntity, TradeLockRuleFilterFactory.DynamicContext, TradeLockRuleFilterBackEntity> tradeRuleFilter(
             ActivityUsabilityRuleFilter activityUsabilityRuleFilter, UserTakeLimitRuleFilter userTakeLimitRuleFilter) {
 
-        LinkArmory<TradeRuleCommandEntity, DynamicContext, TradeRuleFilterBackEntity> tradeRuleFilter =
+        LinkArmory<TradeLockRuleCommandEntity, DynamicContext, TradeLockRuleFilterBackEntity> tradeRuleFilter =
                 new LinkArmory<>("交易规则过滤链", activityUsabilityRuleFilter, userTakeLimitRuleFilter);
         return tradeRuleFilter.getLogicLink();
     }

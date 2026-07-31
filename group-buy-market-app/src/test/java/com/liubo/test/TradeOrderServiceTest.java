@@ -73,12 +73,13 @@ public class TradeOrderServiceTest {
         MarketPayOrderEntity marketPayOrderEntityNew = tradeOrderService.lockMarketPayOrder(
                 UserEntity.builder().userId(userId).build(),
                 PayActivityEntity.builder()
-                        .teamId("78638135")
+//                        .teamId("78638135")
                         .activityId(groupBuyActivityDiscountVO.getActivityId())
                         .activityName(groupBuyActivityDiscountVO.getActivityName())
                         .startTime(groupBuyActivityDiscountVO.getStartTime())
                         .endTime(groupBuyActivityDiscountVO.getEndTime())
-                        .targetCount(3)
+                        .validTime(groupBuyActivityDiscountVO.getValidTime())
+                        .targetCount(1)
                         .build(),
                 PayDiscountEntity.builder()
                         .source(source)

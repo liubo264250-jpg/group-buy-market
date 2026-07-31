@@ -32,4 +32,8 @@ public class PayActivityEntity {
      * 拼团目标
      */
     private Integer targetCount;
+    /**
+     * 有效期时间
+     */
+    private Integer validTime;
 }

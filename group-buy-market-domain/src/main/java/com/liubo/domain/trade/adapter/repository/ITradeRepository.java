@@ -12,7 +12,7 @@ import com.liubo.domain.trade.model.valobj.GroupBuyProgressVO;
  * 2026/7/27 08:53
  */
 public interface ITradeRepository {
-    MarketPayOrderEntity queryMarketPayOrderByOutTradeNo(String userId, String outTradeNo);
+    MarketPayOrderEntity queryMarketPayOrderEntityByOutTradeNo(String userId, String outTradeNo);
 
     GroupBuyProgressVO queryGroupBuyProgress(String teamId);
 
@@ -22,7 +22,9 @@ public interface ITradeRepository {
 
     Integer queryOrderCountByActivityId(Long activityId, String userId);
 
-    GroupBuyTeamEntity queryGroupBuyTeamByTeamId(String teamId);
+    GroupBuyTeamEntity queryGroupBuyTeamEntityByTeamId(String teamId);
 
     void settlementMarketPayOrder(GroupBuyTeamSettlementAggregate groupBuyTeamSettlementAggregate);
+
+    boolean isSCBlackIntercept(String source, String channel);
 }

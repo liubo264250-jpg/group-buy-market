@@ -4,9 +4,10 @@ import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
+import lombok.Data;
+
 import java.math.BigDecimal;
 import java.util.Date;
-import lombok.Data;
 
 /**
  * 
@@ -98,6 +99,12 @@ public class GroupBuyOrderList {
      */
     @TableField(value = "out_trade_no")
     private String outTradeNo;
+
+    /**
+     * 交易时间
+     */
+    @TableField(value = "out_trade_time")
+    private Date outTradeTime;
 
     /**
      * 创建时间

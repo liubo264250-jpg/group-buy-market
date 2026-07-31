@@ -5,7 +5,7 @@ import com.liubo.domain.trade.model.aggregate.GroupBuyOrderAggregate;
 import com.liubo.domain.trade.model.entity.*;
 import com.liubo.domain.trade.model.valobj.GroupBuyProgressVO;
 import com.liubo.domain.trade.service.ITradeOrderService;
-import com.liubo.domain.trade.service.lock.factory.TradeRuleFilterFactory;
+import com.liubo.domain.trade.service.lock.factory.TradeLockRuleFilterFactory;
 import com.liubo.types.design.framework.link.model2.chain.BusinessLinkedList;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
@@ -23,12 +23,12 @@ public class TradeOrderService implements ITradeOrderService {
     private ITradeRepository repository;
 
     @Resource
-    private BusinessLinkedList<TradeRuleCommandEntity, TradeRuleFilterFactory.DynamicContext, TradeRuleFilterBackEntity> tradeRuleFilter;
+    private BusinessLinkedList<TradeLockRuleCommandEntity, TradeLockRuleFilterFactory.DynamicContext, TradeLockRuleFilterBackEntity> tradeLockRuleFilter;
 
     @Override
     public MarketPayOrderEntity queryMarketPayOrderByOutTradeNo(String userId, String outTradeNo) {
         log.info("拼团交易-查询支付营销订单:{} outTradeNo:{}", userId, outTradeNo);
-        return repository.queryMarketPayOrderByOutTradeNo(userId, outTradeNo);
+        return repository.queryMarketPayOrderEntityByOutTradeNo(userId, outTradeNo);
     }
 
     @Override
@@ -41,11 +41,11 @@ public class TradeOrderService implements ITradeOrderService {
     public MarketPayOrderEntity lockMarketPayOrder(UserEntity userEntity, PayActivityEntity payActivityEntity, PayDiscountEntity payDiscountEntity) throws Exception {
         log.info("拼团交易-锁定营销优惠支付订单:{} activityId:{} goodsId:{}", userEntity.getUserId(), payActivityEntity.getActivityId(), payDiscountEntity.getGoodsId());
         // 交易规则责任链过滤
-        TradeRuleFilterBackEntity tradeRuleFilterBackEntity = tradeRuleFilter.apply(TradeRuleCommandEntity.builder()
+        TradeLockRuleFilterBackEntity tradeRuleFilterBackEntity = tradeLockRuleFilter.apply(TradeLockRuleCommandEntity.builder()
                         .activityId(payActivityEntity.getActivityId())
                         .userId(userEntity.getUserId())
                         .build(),
-                new TradeRuleFilterFactory.DynamicContext());
+                new TradeLockRuleFilterFactory.DynamicContext());
         // 已参与拼团量 - 用于构建数据库唯一索引使用，确保用户只能在一个活动上参与固定的次数
         Integer userTakeOrderCount = tradeRuleFilterBackEntity.getUserTakeOrderCount();
 

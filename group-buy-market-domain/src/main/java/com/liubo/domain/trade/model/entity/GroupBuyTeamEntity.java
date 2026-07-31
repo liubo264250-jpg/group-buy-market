@@ -7,6 +7,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
+import java.util.Date;
 
 /**
  * @author 68
@@ -71,4 +72,8 @@ public class GroupBuyTeamEntity {
      * 状态（0-拼单中、1-完成、2-失败）
      */
     private GroupBuyTeamStatusVO status;
+
+    private Date validStartTime;
+
+    private Date validEndTime;
 }

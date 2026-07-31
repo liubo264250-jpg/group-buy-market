@@ -10,8 +10,9 @@ import com.liubo.domain.trade.model.entity.TradePaySuccessEntity;
 public interface ITradeSettlementOrderService {
     /**
      * 营销结算
+     *
      * @param tradePaySuccessEntity
      * @return
      */
-    TradePaySettlementEntity settlementMarketPayOrder(TradePaySuccessEntity tradePaySuccessEntity);
+    TradePaySettlementEntity settlementMarketPayOrder(TradePaySuccessEntity tradePaySuccessEntity) throws Exception;
 }

@@ -4,6 +4,7 @@ import com.liubo.infrastructure.dao.po.GroupBuyOrderList;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import org.apache.ibatis.annotations.Param;
 
+import java.util.Date;
 import java.util.List;
 
 /**
@@ -18,7 +19,7 @@ public interface GroupBuyOrderListMapper extends BaseMapper<GroupBuyOrderList> {
 
     Integer queryOrderCountByActivityId(@Param("activityId") Long activityId, @Param("userId") String userId);
 
-    int updateOrderStatus(@Param("userId") String userId, @Param("outTradeNo") String outTradeNo, @Param("status") Integer status);
+    int updateOrderStatus(@Param("userId") String userId, @Param("outTradeNo") String outTradeNo, @Param("outTradeTime") Date outTradeTime, @Param("status") Integer status);
 
     List<String> queryGroupBuyCompleteOrderOutTradeNoListByTeamId(@Param("teamId") String teamId);
 

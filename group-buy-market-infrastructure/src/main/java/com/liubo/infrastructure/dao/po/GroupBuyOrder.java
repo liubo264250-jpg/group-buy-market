@@ -4,9 +4,10 @@ import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
+import lombok.Data;
+
 import java.math.BigDecimal;
 import java.util.Date;
-import lombok.Data;
 
 /**
  * 
@@ -86,6 +87,18 @@ public class GroupBuyOrder {
      */
     @TableField(value = "status")
     private Integer status;
+
+    /**
+     * 有效开始时间
+     */
+    @TableField(value = "valid_start_time")
+    private Date validStartTime;
+
+    /**
+     * 有效结束时间
+     */
+    @TableField(value = "valid_end_time")
+    private Date validEndTime;
 
     /**
      * 创建时间

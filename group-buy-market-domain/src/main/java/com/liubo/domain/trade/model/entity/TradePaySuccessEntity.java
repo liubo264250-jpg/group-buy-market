@@ -5,6 +5,8 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.util.Date;
+
 /**
  * @author 68
  * 2026/7/30 09:02
@@ -18,4 +20,5 @@ public class TradePaySuccessEntity {
     private String outTradeNo;
     private String source;
     private String channel;
+    private Date outTradeTime;
 }

@@ -13,7 +13,7 @@ import lombok.NoArgsConstructor;
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-public class TradeRuleCommandEntity {
-    private String userId;
-    private Long activityId;
+public class TradeLockRuleFilterBackEntity {
+    // 用户参与活动的订单量
+    private Integer userTakeOrderCount;
 }

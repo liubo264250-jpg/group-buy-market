@@ -16,15 +16,18 @@ import com.liubo.infrastructure.dao.po.GroupBuyActivity;
 import com.liubo.infrastructure.dao.po.GroupBuyOrder;
 import com.liubo.infrastructure.dao.po.GroupBuyOrderList;
 import com.liubo.infrastructure.dao.po.NotifyTask;
+import com.liubo.infrastructure.dcc.DCCService;
 import com.liubo.types.common.Constants;
 import com.liubo.types.enums.ResponseCode;
 import com.liubo.types.exception.AppException;
+import com.liubo.types.utils.DateUtils;
 import jakarta.annotation.Resource;
 import org.apache.commons.lang3.RandomStringUtils;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Optional;
@@ -51,9 +54,12 @@ public class TradeRepository implements ITradeRepository {
     @Resource
     private NotifyTaskMapper notifyTaskMapper;
 
+    @Resource
+    private DCCService dccService;
+
 
     @Override
-    public MarketPayOrderEntity queryMarketPayOrderByOutTradeNo(String userId, String outTradeNo) {
+    public MarketPayOrderEntity queryMarketPayOrderEntityByOutTradeNo(String userId, String outTradeNo) {
         GroupBuyOrderList groupBuyOrderList = groupBuyOrderListMapper.queryMarketPayOrderByOutTradeNo(userId, outTradeNo);
         return Optional.ofNullable(groupBuyOrderList)
                 .map(item -> MarketPayOrderEntity.builder()
@@ -86,6 +92,9 @@ public class TradeRepository implements ITradeRepository {
         PayDiscountEntity payDiscountEntity = groupBuyOrderAggregate.getPayDiscountEntity();
         // 判断是否有团 - teamId 为空 - 新团、为不空 - 老团
         String teamId = payActivityEntity.getTeamId();
+        Integer validTime = payActivityEntity.getValidTime();
+        Date validStartTime = DateUtils.now();
+        Date validEndTime = DateUtils.plusMinutes(validStartTime, validTime);
         if (StrUtil.isBlank(teamId)) {
             // 使用 RandomStringUtils.randomNumeric 替代公司里使用的雪花算法UUID
             teamId = RandomStringUtils.randomNumeric(8);
@@ -102,6 +111,8 @@ public class TradeRepository implements ITradeRepository {
             groupBuyOrder.setCompleteCount(0);
             groupBuyOrder.setLockCount(1);
             groupBuyOrder.setStatus(0);
+            groupBuyOrder.setValidStartTime(validStartTime);
+            groupBuyOrder.setValidEndTime(validEndTime);
             // 写入记录
             groupBuyOrderMapper.saveGroupBuyOrder(groupBuyOrder);
         } else {
@@ -166,7 +177,7 @@ public class TradeRepository implements ITradeRepository {
     }
 
     @Override
-    public GroupBuyTeamEntity queryGroupBuyTeamByTeamId(String teamId) {
+    public GroupBuyTeamEntity queryGroupBuyTeamEntityByTeamId(String teamId) {
         GroupBuyOrder groupBuyOrder = groupBuyOrderMapper.queryGroupBuyTeamByTeamId(teamId);
         return Optional.ofNullable(groupBuyOrder)
                 .map(item -> GroupBuyTeamEntity.builder()
@@ -181,6 +192,8 @@ public class TradeRepository implements ITradeRepository {
                         .completeCount(item.getCompleteCount())
                         .lockCount(item.getLockCount())
                         .status(GroupBuyTeamStatusVO.getByCode(item.getStatus()))
+                        .validStartTime(item.getValidStartTime())
+                        .validEndTime(item.getValidEndTime())
                         .build())
                 .orElse(null);
     }
@@ -193,9 +206,10 @@ public class TradeRepository implements ITradeRepository {
         TradePaySuccessEntity tradePaySuccessEntity = groupBuyTeamSettlementAggregate.getTradePaySuccessEntity();
         String userId = userEntity.getUserId();
         String outTradeNo = tradePaySuccessEntity.getOutTradeNo();
+        Date outTradeTime = tradePaySuccessEntity.getOutTradeTime();
         String teamId = groupBuyTeamEntity.getTeamId();
         // 更新拼团订单明细状态为消费完成
-        int updateOrderListStatusCount = groupBuyOrderListMapper.updateOrderStatus(userId, outTradeNo, TradeOrderStatusVO.COMPLETE.getCode());
+        int updateOrderListStatusCount = groupBuyOrderListMapper.updateOrderStatus(userId, outTradeNo,outTradeTime, TradeOrderStatusVO.COMPLETE.getCode());
         if (1 != updateOrderListStatusCount) {
             throw new AppException(ResponseCode.E0005);
         }
@@ -230,5 +244,10 @@ public class TradeRepository implements ITradeRepository {
 
             notifyTaskMapper.saveNotifyTask(notifyTask);
         }
+    }
+
+    @Override
+    public boolean isSCBlackIntercept(String source, String channel) {
+        return dccService.isSCBlackIntercept(source, channel);
     }
 }
