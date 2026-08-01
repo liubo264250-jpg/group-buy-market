@@ -66,7 +66,9 @@ public class TradeRepository implements ITradeRepository {
                 .map(item -> MarketPayOrderEntity.builder()
                         .teamId(item.getTeamId())
                         .orderId(item.getOrderId())
+                        .originalPrice(item.getOriginalPrice())
                         .deductionPrice(item.getDeductionPrice())
+                        .payPrice(item.getPayPrice())
                         .tradeOrderStatusVO(TradeOrderStatusVO.getByCode(item.getStatus()))
                         .build())
                 .orElse(null);
@@ -138,6 +140,7 @@ public class TradeRepository implements ITradeRepository {
         groupBuyOrderListReq.setChannel(payDiscountEntity.getChannel());
         groupBuyOrderListReq.setOriginalPrice(payDiscountEntity.getOriginalPrice());
         groupBuyOrderListReq.setDeductionPrice(payDiscountEntity.getDeductionPrice());
+        groupBuyOrderListReq.setPayPrice(payDiscountEntity.getPayPrice());
         groupBuyOrderListReq.setStatus(TradeOrderStatusVO.CREATE.getCode());
         groupBuyOrderListReq.setOutTradeNo(payDiscountEntity.getOutTradeNo());
         try {
@@ -148,6 +151,8 @@ public class TradeRepository implements ITradeRepository {
         }
         return MarketPayOrderEntity.builder()
                 .orderId(orderId)
+                .payPrice(payDiscountEntity.getPayPrice())
+                .originalPrice(payDiscountEntity.getOriginalPrice())
                 .deductionPrice(payDiscountEntity.getDeductionPrice())
                 .tradeOrderStatusVO(TradeOrderStatusVO.CREATE)
                 .build();

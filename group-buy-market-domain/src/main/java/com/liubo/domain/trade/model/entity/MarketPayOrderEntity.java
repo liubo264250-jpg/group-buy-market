@@ -22,9 +22,17 @@ public class MarketPayOrderEntity {
      */
     private String orderId;
     /**
+     * 原始价格
+     */
+    private BigDecimal originalPrice;
+    /**
      * 折扣金额
      */
     private BigDecimal deductionPrice;
+    /**
+     * 支付金额
+     */
+    private BigDecimal payPrice;
     /**
      * 拼团id
      */
@@ -34,7 +42,7 @@ public class MarketPayOrderEntity {
      */
     private TradeOrderStatusVO tradeOrderStatusVO;
 
-    public boolean isNoPayTradeOrder(){
+    public boolean isNoPayTradeOrder() {
         return TradeOrderStatusVO.CREATE.equals(this.tradeOrderStatusVO);
     }
 }

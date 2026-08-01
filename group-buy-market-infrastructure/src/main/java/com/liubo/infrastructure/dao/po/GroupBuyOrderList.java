@@ -89,6 +89,12 @@ public class GroupBuyOrderList {
     private BigDecimal deductionPrice;
 
     /**
+     * 支付金额
+     */
+    @TableField(value = "pay_price")
+    private BigDecimal payPrice;
+
+    /**
      * 状态；0初始锁定、1消费完成
      */
     @TableField(value = "status")
