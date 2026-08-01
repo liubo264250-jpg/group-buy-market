@@ -45,6 +45,16 @@ public class NotifyTaskEntity {
      */
     private String parameterJson;
 
+    /**
+     * 回调类型（HTTP、MQ
+     */
+    private String notifyType;
+
+    /**
+     * 回调类型（HTTP、MQ
+     */
+    private String notifyMQ;
+
 
     public String lockKey() {
         return "notify_job_lock_key_" + this.teamId;

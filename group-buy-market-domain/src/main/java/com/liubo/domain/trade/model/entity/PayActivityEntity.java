@@ -1,5 +1,6 @@
 package com.liubo.domain.trade.model.entity;
 
+import com.liubo.domain.trade.model.valobj.NotifyConfigVO;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -36,8 +37,6 @@ public class PayActivityEntity {
      * 有效期时间
      */
     private Integer validTime;
-    /**
-     * 回调地址
-     */
-    private String notifyUrl;
+    // 回调配置
+    private NotifyConfigVO notifyConfigVO;
 }

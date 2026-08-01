@@ -10,10 +10,10 @@ import java.math.BigDecimal;
 import java.util.Date;
 
 /**
- * 
+ *
  * @TableName group_buy_order
  */
-@TableName(value ="group_buy_order")
+@TableName(value = "group_buy_order")
 @Data
 public class GroupBuyOrder {
     /**
@@ -105,7 +105,11 @@ public class GroupBuyOrder {
      */
     @TableField(value = "notify_url")
     private String notifyUrl;
-
+    /**
+     * 回调类型（HTTP、MQ
+     */
+    @TableField(value = "notify_type")
+    private String notifyType;
     /**
      * 创建时间
      */

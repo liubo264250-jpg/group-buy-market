@@ -1,6 +1,7 @@
 package com.liubo.domain.trade.model.entity;
 
 import com.liubo.domain.trade.model.valobj.GroupBuyTeamStatusVO;
+import com.liubo.domain.trade.model.valobj.NotifyConfigVO;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -29,5 +30,6 @@ public class TradeSettlementRuleFilterBackEntity {
     private String outTradeNo;
     private Date validStartTime;
     private Date validEndTime;
-    private String notifyUrl;
+    /** 回调配置 */
+    private NotifyConfigVO notifyConfigVO;
 }

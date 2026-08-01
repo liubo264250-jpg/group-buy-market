@@ -4,8 +4,9 @@ import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
-import java.util.Date;
 import lombok.Data;
+
+import java.util.Date;
 
 /**
  * 
@@ -55,6 +56,18 @@ public class NotifyTask {
      */
     @TableField(value = "parameter_json")
     private String parameterJson;
+
+    /**
+     * 回调类型（HTTP、MQ
+     */
+    @TableField(value = "notify_type")
+    private String notifyType;
+
+    /**
+     * 回调类型（HTTP、MQ
+     */
+    @TableField(value = "notify_mq")
+    private String notifyMQ;
 
     /**
      * 创建时间

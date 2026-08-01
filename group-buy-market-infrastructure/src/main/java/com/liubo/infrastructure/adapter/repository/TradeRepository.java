@@ -23,6 +23,7 @@ import com.liubo.types.exception.AppException;
 import com.liubo.types.utils.DateUtils;
 import jakarta.annotation.Resource;
 import org.apache.commons.lang3.RandomStringUtils;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
@@ -58,6 +59,8 @@ public class TradeRepository implements ITradeRepository {
     @Resource
     private DCCService dccService;
 
+    @Value("${rocketmq.topic.team_success}")
+    private String topicSuccess;
 
     @Override
     public MarketPayOrderEntity queryMarketPayOrderEntityByOutTradeNo(String userId, String outTradeNo) {
@@ -93,6 +96,7 @@ public class TradeRepository implements ITradeRepository {
         UserEntity userEntity = groupBuyOrderAggregate.getUserEntity();
         PayActivityEntity payActivityEntity = groupBuyOrderAggregate.getPayActivityEntity();
         PayDiscountEntity payDiscountEntity = groupBuyOrderAggregate.getPayDiscountEntity();
+        NotifyConfigVO notifyConfigVO = payActivityEntity.getNotifyConfigVO();
         // 判断是否有团 - teamId 为空 - 新团、为不空 - 老团
         String teamId = payActivityEntity.getTeamId();
         Integer validTime = payActivityEntity.getValidTime();
@@ -116,7 +120,8 @@ public class TradeRepository implements ITradeRepository {
             groupBuyOrder.setStatus(0);
             groupBuyOrder.setValidStartTime(validStartTime);
             groupBuyOrder.setValidEndTime(validEndTime);
-            groupBuyOrder.setNotifyUrl(payActivityEntity.getNotifyUrl());
+            groupBuyOrder.setNotifyUrl(notifyConfigVO.getNotifyUrl());
+            groupBuyOrder.setNotifyType(notifyConfigVO.getNotifyType().getCode());
             // 写入记录
             groupBuyOrderMapper.saveGroupBuyOrder(groupBuyOrder);
         } else {
@@ -201,14 +206,19 @@ public class TradeRepository implements ITradeRepository {
                         .status(GroupBuyTeamStatusVO.getByCode(item.getStatus()))
                         .validStartTime(item.getValidStartTime())
                         .validEndTime(item.getValidEndTime())
-                        .notifyUrl(item.getNotifyUrl())
+                        .notifyConfigVO(NotifyConfigVO
+                                .builder()
+                                .notifyType(NotifyTypeVO.getByCode(item.getNotifyType()))
+                                .notifyUrl(item.getNotifyUrl())
+                                .notifyMQ(topicSuccess)
+                                .build())
                         .build())
                 .orElse(null);
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public void settlementMarketPayOrder(GroupBuyTeamSettlementAggregate groupBuyTeamSettlementAggregate) {
+    public NotifyTaskEntity settlementMarketPayOrder(GroupBuyTeamSettlementAggregate groupBuyTeamSettlementAggregate) {
         UserEntity userEntity = groupBuyTeamSettlementAggregate.getUserEntity();
         GroupBuyTeamEntity groupBuyTeamEntity = groupBuyTeamSettlementAggregate.getGroupBuyTeamEntity();
         TradePaySuccessEntity tradePaySuccessEntity = groupBuyTeamSettlementAggregate.getTradePaySuccessEntity();
@@ -216,6 +226,7 @@ public class TradeRepository implements ITradeRepository {
         String outTradeNo = tradePaySuccessEntity.getOutTradeNo();
         Date outTradeTime = tradePaySuccessEntity.getOutTradeTime();
         String teamId = groupBuyTeamEntity.getTeamId();
+        NotifyConfigVO notifyConfigVO = groupBuyTeamEntity.getNotifyConfigVO();
         // 更新拼团订单明细状态为消费完成
         int updateOrderListStatusCount = groupBuyOrderListMapper.updateOrderStatus(userId, outTradeNo,outTradeTime, TradeOrderStatusVO.COMPLETE.getCode());
         if (1 != updateOrderListStatusCount) {
@@ -242,7 +253,9 @@ public class TradeRepository implements ITradeRepository {
             NotifyTask notifyTask = new NotifyTask();
             notifyTask.setActivityId(groupBuyTeamEntity.getActivityId());
             notifyTask.setTeamId(groupBuyTeamEntity.getTeamId());
-            notifyTask.setNotifyUrl(groupBuyTeamEntity.getNotifyUrl());
+            notifyTask.setNotifyType(notifyConfigVO.getNotifyType().getCode());
+            notifyTask.setNotifyMQ(NotifyTypeVO.MQ.equals(notifyConfigVO.getNotifyType()) ? notifyConfigVO.getNotifyMQ() : null);
+            notifyTask.setNotifyUrl(NotifyTypeVO.HTTP.equals(notifyConfigVO.getNotifyType()) ? notifyConfigVO.getNotifyUrl() : null);
             notifyTask.setNotifyCount(0);
             notifyTask.setNotifyStatus(0);
             notifyTask.setParameterJson(JSON.toJSONString(new HashMap<String, Object>() {{
@@ -251,7 +264,16 @@ public class TradeRepository implements ITradeRepository {
             }}));
 
             notifyTaskMapper.saveNotifyTask(notifyTask);
+            return NotifyTaskEntity.builder()
+                    .teamId(notifyTask.getTeamId())
+                    .notifyType(notifyTask.getNotifyType())
+                    .notifyMQ(notifyTask.getNotifyMQ())
+                    .notifyUrl(notifyTask.getNotifyUrl())
+                    .notifyCount(notifyTask.getNotifyCount())
+                    .parameterJson(notifyTask.getParameterJson())
+                    .build();
         }
+        return null;
     }
 
     @Override

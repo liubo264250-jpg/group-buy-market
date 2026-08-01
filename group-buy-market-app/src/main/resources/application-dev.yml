@@ -17,7 +17,7 @@ spring:
   datasource:
     username: root
     password: 123456
-    url: jdbc:mysql://127.0.0.1:13306/group_buy_market?useUnicode=true&characterEncoding=utf8&autoReconnect=true&zeroDateTimeBehavior=convertToNull&serverTimezone=UTC&useSSL=true
+    url: jdbc:mysql://127.0.0.1:13306/group_buy_market?useUnicode=true&characterEncoding=utf8&autoReconnect=true&zeroDateTimeBehavior=convertToNull&serverTimezone=Asia/Shanghai&useSSL=true
     driver-class-name: com.mysql.cj.jdbc.Driver
   hikari:
     pool-name: Retail_HikariCP
@@ -43,6 +43,12 @@ redis:
       retry-interval: 1000
       ping-interval: 60000
       keep-alive: true
+rocketmq:
+  name-server: 127.0.0.1:9876
+  producer:
+    group: group_buy_market_group
+  topic:
+    team_success: "team_success"
 # MyBatis 配置【如需使用记得打开】
 mybatis-plus:
   mapper-locations: classpath*:mybatis/mapper/**/*.xml

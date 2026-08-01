@@ -1,6 +1,7 @@
 package com.liubo.domain.trade.model.entity;
 
 import com.liubo.domain.trade.model.valobj.GroupBuyTeamStatusVO;
+import com.liubo.domain.trade.model.valobj.NotifyConfigVO;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -77,8 +78,6 @@ public class GroupBuyTeamEntity {
 
     private Date validEndTime;
 
-    /**
-     * 回调接口
-     */
-    private String notifyUrl;
+    // 回调配置
+    private NotifyConfigVO notifyConfigVO;
 }

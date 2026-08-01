@@ -9,6 +9,8 @@
             <result property="activityId" column="activity_id" />
             <result property="teamId" column="team_id" />
             <result property="notifyUrl" column="notify_url" />
+            <result property="notifyType" column="notify_type" />
+            <result property="notifyMQ" column="notify_mq" />
             <result property="notifyCount" column="notify_count" />
             <result property="notifyStatus" column="notify_status" />
             <result property="parameterJson" column="parameter_json" />
@@ -18,16 +20,16 @@
 
     <sql id="Base_Column_List">
         id,activity_id,team_id,notify_url,notify_count,notify_status,
-        parameter_json,create_time,update_time
+        parameter_json,create_time,update_time,notify_type,notify_mq
     </sql>
 
     <insert id="saveNotifyTask" parameterType="com.liubo.infrastructure.dao.po.NotifyTask">
         insert into notify_task (
             activity_id, team_id, notify_url, notify_count,
-            notify_status, parameter_json, create_time, update_time
+            notify_status, parameter_json, create_time, update_time,notify_type,notify_mq
         ) values (
             #{activityId}, #{teamId}, #{notifyUrl}, #{notifyCount},
-            #{notifyStatus}, #{parameterJson}, now(), now()
+            #{notifyStatus}, #{parameterJson}, now(), now(),#{notifyType},#{notifyMQ}
         )
     </insert>
 

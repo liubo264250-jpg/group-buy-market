@@ -14,6 +14,8 @@ import com.liubo.domain.activity.model.valobj.GroupBuyActivityDisCountVO;
 import com.liubo.domain.activity.service.IIndexGroupBuyMarketService;
 import com.liubo.domain.trade.model.entity.*;
 import com.liubo.domain.trade.model.valobj.GroupBuyProgressVO;
+import com.liubo.domain.trade.model.valobj.NotifyConfigVO;
+import com.liubo.domain.trade.model.valobj.NotifyTypeVO;
 import com.liubo.domain.trade.service.ITradeOrderService;
 import com.liubo.domain.trade.service.settlement.TradeSettlementOrderService;
 import com.liubo.types.enums.ResponseCode;
@@ -58,6 +60,7 @@ public class MarketTradeController implements IMarketTradeService {
             String outTradeNo = request.getOutTradeNo();
             String teamId = request.getTeamId();
             String notifyUrl = request.getNotifyUrl();
+            LockMarketPayOrderRequestDTO.NotifyConfigVO notifyConfigVO = request.getNotifyConfigVO();
             log.info("营销交易锁单:{} LockMarketPayOrderRequestDTO:{}", userId, JSON.toJSONString(request));
             if (ObjUtil.hasEmpty(userId, source, channel, goodsId, activityId, outTradeNo)) {
                 return Response.<LockMarketPayOrderResponseDTO>builder()
@@ -116,7 +119,13 @@ public class MarketTradeController implements IMarketTradeService {
                             .endTime(groupBuyActivityDiscountVO.getEndTime())
                             .targetCount(groupBuyActivityDiscountVO.getTarget())
                             .validTime(groupBuyActivityDiscountVO.getValidTime())
-                            .notifyUrl(notifyUrl)
+                            .notifyConfigVO(
+                                    // 构建回调通知对象
+                                    NotifyConfigVO.builder()
+                                            .notifyType(NotifyTypeVO.getByCode(notifyConfigVO.getNotifyType()))
+                                            .notifyMQ(notifyConfigVO.getNotifyMQ())
+                                            .notifyUrl(notifyConfigVO.getNotifyUrl())
+                                            .build())
                             .build(),
                     PayDiscountEntity.builder()
                             .source(source)
