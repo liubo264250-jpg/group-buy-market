@@ -1,5 +1,6 @@
 package com.liubo.domain.trade.service.lock.factory;
 
+import cn.hutool.core.util.StrUtil;
 import com.liubo.domain.trade.model.entity.GroupBuyActivityEntity;
 import com.liubo.domain.trade.model.entity.TradeLockRuleCommandEntity;
 import com.liubo.domain.trade.model.entity.TradeLockRuleFilterBackEntity;
@@ -38,7 +39,18 @@ public class TradeLockRuleFilterFactory {
     @AllArgsConstructor
     @NoArgsConstructor
     public static class DynamicContext {
-
+        private String teamStockKey = "group_buy_market_team_stock_key_";
         private GroupBuyActivityEntity groupBuyActivity;
+        private Integer UserTakeOrderCount;
+
+        public String generateTeamStockKey(String teamId) {
+            if (StrUtil.isBlank(teamId)) return null;
+            return teamStockKey + groupBuyActivity.getActivityId() + "_" + teamId;
+        }
+
+        public String generateRecoveryTeamStockKey(String teamId) {
+            if (StrUtil.isBlank(teamId)) return null;
+            return teamStockKey + groupBuyActivity.getActivityId() + "_" + teamId + "_recovery";
+        }
     }
 }

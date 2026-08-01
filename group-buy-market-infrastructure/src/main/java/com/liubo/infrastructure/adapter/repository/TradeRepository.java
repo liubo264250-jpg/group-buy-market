@@ -17,11 +17,13 @@ import com.liubo.infrastructure.dao.po.GroupBuyOrder;
 import com.liubo.infrastructure.dao.po.GroupBuyOrderList;
 import com.liubo.infrastructure.dao.po.NotifyTask;
 import com.liubo.infrastructure.dcc.DCCService;
+import com.liubo.infrastructure.redis.IRedisService;
 import com.liubo.types.common.Constants;
 import com.liubo.types.enums.ResponseCode;
 import com.liubo.types.exception.AppException;
 import com.liubo.types.utils.DateUtils;
 import jakarta.annotation.Resource;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.RandomStringUtils;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.DuplicateKeyException;
@@ -32,12 +34,14 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Optional;
+import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
 /**
  * @author 68
  * 2026/7/27 08:54
  */
+@Slf4j
 @Repository
 public class TradeRepository implements ITradeRepository {
 
@@ -61,6 +65,9 @@ public class TradeRepository implements ITradeRepository {
 
     @Value("${rocketmq.topic.team_success}")
     private String topicSuccess;
+
+    @Resource
+    private IRedisService redisService;
 
     @Override
     public MarketPayOrderEntity queryMarketPayOrderEntityByOutTradeNo(String userId, String outTradeNo) {
@@ -228,7 +235,7 @@ public class TradeRepository implements ITradeRepository {
         String teamId = groupBuyTeamEntity.getTeamId();
         NotifyConfigVO notifyConfigVO = groupBuyTeamEntity.getNotifyConfigVO();
         // 更新拼团订单明细状态为消费完成
-        int updateOrderListStatusCount = groupBuyOrderListMapper.updateOrderStatus(userId, outTradeNo,outTradeTime, TradeOrderStatusVO.COMPLETE.getCode());
+        int updateOrderListStatusCount = groupBuyOrderListMapper.updateOrderStatus(userId, outTradeNo, outTradeTime, TradeOrderStatusVO.COMPLETE.getCode());
         if (1 != updateOrderListStatusCount) {
             throw new AppException(ResponseCode.E0005);
         }
@@ -299,5 +306,30 @@ public class TradeRepository implements ITradeRepository {
     @Override
     public int updateNotifyTaskStatus(String teamId, NotifyStatusVO notifyStatusVO) {
         return notifyTaskMapper.updateNotifyTaskStatus(teamId, notifyStatusVO.getCode());
+    }
+
+    @Override
+    public boolean occupyTeamStock(String teamStockKey, String recoveryTeamStockKey, Integer target, Integer validTime) {
+        Long recoveryCount = redisService.getAtomicLong(recoveryTeamStockKey);
+        recoveryCount = null == recoveryCount ? 0 : recoveryCount;
+
+        long occupy = redisService.incr(teamStockKey) + 1;
+
+        if (occupy > target + recoveryCount) {
+            redisService.setAtomicLong(teamStockKey, target);
+            return false;
+        }
+        String lockKey = teamStockKey + Constants.UNDERLINE + occupy;
+        Boolean lock = redisService.setNx(lockKey, validTime + 60, TimeUnit.MINUTES);
+        if (!lock) {
+            log.info("组队库存加锁失败 {}", lockKey);
+        }
+        return false;
+    }
+
+    @Override
+    public void recoveryTeamStock(String recoveryTeamStockKey, Integer validTime) {
+        if (StrUtil.isBlank(recoveryTeamStockKey)) return;
+        redisService.incr(recoveryTeamStockKey);
     }
 }

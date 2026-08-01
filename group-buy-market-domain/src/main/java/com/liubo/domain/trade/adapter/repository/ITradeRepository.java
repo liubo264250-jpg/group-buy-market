@@ -35,4 +35,8 @@ public interface ITradeRepository {
     List<NotifyTaskEntity> queryUnExecutedNotifyTaskList(String teamId);
 
     int updateNotifyTaskStatus(String teamId, NotifyStatusVO notifyStatusVO);
+
+    boolean occupyTeamStock(String teamStockKey, String recoveryTeamStockKey, Integer target, Integer validTime);
+
+    void recoveryTeamStock(String recoveryTeamStockKey, Integer validTime);
 }
