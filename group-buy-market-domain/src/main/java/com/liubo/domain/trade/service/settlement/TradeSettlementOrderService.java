@@ -1,5 +1,6 @@
 package com.liubo.domain.trade.service.settlement;
 
+import cn.bugstack.wrench.design.framework.link.model2.chain.BusinessLinkedList;
 import com.alibaba.fastjson.JSON;
 import com.liubo.domain.trade.adapter.port.ITradePort;
 import com.liubo.domain.trade.adapter.repository.ITradeRepository;
@@ -9,7 +10,6 @@ import com.liubo.domain.trade.model.valobj.NotifyStatusVO;
 import com.liubo.domain.trade.model.valobj.NotifyTaskHTTPVO;
 import com.liubo.domain.trade.service.ITradeSettlementOrderService;
 import com.liubo.domain.trade.service.settlement.factory.TradeSettlementRuleFilterFactory;
-import com.liubo.types.design.framework.link.model2.chain.BusinessLinkedList;
 import com.liubo.types.exception.AppException;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
@@ -39,7 +39,7 @@ public class TradeSettlementOrderService implements ITradeSettlementOrderService
     private ThreadPoolExecutor threadPoolExecutor;
 
     @Resource
-    private BusinessLinkedList<TradeSettlementRuleCommandEntity, TradeSettlementRuleFilterFactory.DynamicContext, TradeSettlementRuleFilterBackEntity> tradeSettlementRuleFilter;
+    private BusinessLinkedList<TradeSettlementRuleCommandEntity, TradeSettlementRuleFilterFactory.TradeSettlementContext, TradeSettlementRuleFilterBackEntity> tradeSettlementRuleFilter;
 
     @Override
     public TradePaySettlementEntity settlementMarketPayOrder(TradePaySuccessEntity tradePaySuccessEntity) throws Exception {
@@ -54,7 +54,7 @@ public class TradeSettlementOrderService implements ITradeSettlementOrderService
                         .outTradeNo(tradePaySuccessEntity.getOutTradeNo())
                         .outTradeTime(tradePaySuccessEntity.getOutTradeTime())
                         .build(),
-                new TradeSettlementRuleFilterFactory.DynamicContext());
+                new TradeSettlementRuleFilterFactory.TradeSettlementContext());
 
         String userId = tradePaySuccessEntity.getUserId();
         String outTradeNo = tradePaySuccessEntity.getOutTradeNo();

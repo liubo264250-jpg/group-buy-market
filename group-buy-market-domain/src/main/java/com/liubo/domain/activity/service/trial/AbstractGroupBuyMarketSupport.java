@@ -1,8 +1,8 @@
 package com.liubo.domain.activity.service.trial;
 
+import cn.bugstack.wrench.design.framework.tree.AbstractMultiThreadStrategyRouter;
 import com.liubo.domain.activity.adapter.repository.IActivityRepository;
 import com.liubo.domain.activity.service.trial.factory.DefaultActivityStrategyFactory;
-import com.liubo.types.design.framework.tree.AbstractStrategyRoute;
 import jakarta.annotation.Resource;
 
 import java.util.concurrent.ExecutionException;
@@ -14,7 +14,7 @@ import java.util.concurrent.TimeoutException;
  * 2026/7/24 09:39
  */
 public abstract class AbstractGroupBuyMarketSupport<MarketProductEntity, DynamicContext, TrialBalanceEntity>
-        extends AbstractStrategyRoute<MarketProductEntity, DefaultActivityStrategyFactory.DynamicContext, TrialBalanceEntity> {
+        extends AbstractMultiThreadStrategyRouter<MarketProductEntity, DefaultActivityStrategyFactory.ActivityStrategyContext, TrialBalanceEntity> {
 
     protected long timeout = 500;
 
@@ -25,7 +25,7 @@ public abstract class AbstractGroupBuyMarketSupport<MarketProductEntity, Dynamic
     protected ThreadPoolExecutor threadPoolExecutor;
 
     @Override
-    protected void multiThread(MarketProductEntity requestParameter, DefaultActivityStrategyFactory.DynamicContext dynamicContext) throws ExecutionException, InterruptedException, TimeoutException {
+    protected void multiThread(MarketProductEntity requestParameter, DefaultActivityStrategyFactory.ActivityStrategyContext activityStrategyContext) throws ExecutionException, InterruptedException, TimeoutException {
 
     }
 }

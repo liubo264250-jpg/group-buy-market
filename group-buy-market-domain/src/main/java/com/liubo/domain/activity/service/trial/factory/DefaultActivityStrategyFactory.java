@@ -1,11 +1,12 @@
 package com.liubo.domain.activity.service.trial.factory;
 
+import cn.bugstack.wrench.design.framework.tree.DynamicContext;
+import cn.bugstack.wrench.design.framework.tree.StrategyHandler;
 import com.liubo.domain.activity.model.entity.MarketProductEntity;
 import com.liubo.domain.activity.model.entity.TrialBalanceEntity;
 import com.liubo.domain.activity.model.valobj.GroupBuyActivityDisCountVO;
 import com.liubo.domain.activity.model.valobj.SkuVO;
 import com.liubo.domain.activity.service.trial.node.RootNode;
-import com.liubo.types.design.framework.tree.StrategyHandler;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -26,7 +27,7 @@ public class DefaultActivityStrategyFactory {
         this.rootNode = rootNode;
     }
 
-    public StrategyHandler<MarketProductEntity, DynamicContext, TrialBalanceEntity> strategyHandler() {
+    public StrategyHandler<MarketProductEntity, ActivityStrategyContext, TrialBalanceEntity> strategyHandler() {
         return rootNode;
     }
 
@@ -35,7 +36,7 @@ public class DefaultActivityStrategyFactory {
     @Builder
     @AllArgsConstructor
     @NoArgsConstructor
-    public static class DynamicContext {
+    public static class ActivityStrategyContext extends DynamicContext {
         private GroupBuyActivityDisCountVO groupBuyActivityDisCountVO;
         private SkuVO skuVO;
         private BigDecimal deductionPrice;

@@ -1,12 +1,12 @@
 package com.liubo.domain.activity.service;
 
+import cn.bugstack.wrench.design.framework.tree.StrategyHandler;
 import com.liubo.domain.activity.adapter.repository.IActivityRepository;
 import com.liubo.domain.activity.model.entity.MarketProductEntity;
 import com.liubo.domain.activity.model.entity.TrialBalanceEntity;
 import com.liubo.domain.activity.model.entity.UserGroupBuyOrderDetailEntity;
 import com.liubo.domain.activity.model.valobj.TeamStatisticVO;
 import com.liubo.domain.activity.service.trial.factory.DefaultActivityStrategyFactory;
-import com.liubo.types.design.framework.tree.StrategyHandler;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 
@@ -28,9 +28,9 @@ public class IndexGroupBuyMarketServiceImpl implements IIndexGroupBuyMarketServi
 
     @Override
     public TrialBalanceEntity indexMarketTrial(MarketProductEntity marketProductEntity) throws Exception{
-        StrategyHandler<MarketProductEntity, DefaultActivityStrategyFactory.DynamicContext, TrialBalanceEntity> strategyHandler =
+        StrategyHandler<MarketProductEntity, DefaultActivityStrategyFactory.ActivityStrategyContext, TrialBalanceEntity> strategyHandler =
                 defaultActivityStrategyFactory.strategyHandler();
-        return strategyHandler.apply(marketProductEntity, new DefaultActivityStrategyFactory.DynamicContext());
+        return strategyHandler.apply(marketProductEntity, new DefaultActivityStrategyFactory.ActivityStrategyContext());
     }
 
     @Override

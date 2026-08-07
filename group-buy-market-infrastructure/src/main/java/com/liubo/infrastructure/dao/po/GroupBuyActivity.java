@@ -104,4 +104,8 @@ public class GroupBuyActivity {
      */
     @TableField(value = "activity_name")
     private String activityName;
+
+    public static String cacheRedisKey(Long activityId) {
+        return "com.liubo.infrastructure.dao.po.GroupBuyActivity_" + activityId;
+    }
 }

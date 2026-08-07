@@ -48,6 +48,14 @@
             <groupId>com.liubo</groupId>
             <artifactId>group-buy-market-domain</artifactId>
         </dependency>
+        <dependency>
+            <groupId>cn.bugstack.wrench</groupId>
+            <artifactId>xfg-wrench-starter-dynamic-config-center</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>cn.bugstack.wrench</groupId>
+            <artifactId>xfg-wrench-starter-rate-limiter</artifactId>
+        </dependency>
     </dependencies>
 
     <build>

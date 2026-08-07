@@ -1,5 +1,6 @@
 package com.liubo.domain.activity.service.trial.node;
 
+import cn.bugstack.wrench.design.framework.tree.StrategyHandler;
 import com.alibaba.fastjson.JSON;
 import com.liubo.domain.activity.model.entity.MarketProductEntity;
 import com.liubo.domain.activity.model.entity.SCSkuActivityEntity;
@@ -9,7 +10,6 @@ import com.liubo.domain.activity.model.valobj.SkuVO;
 import com.liubo.domain.activity.service.trial.AbstractGroupBuyMarketSupport;
 import com.liubo.domain.activity.service.trial.discount.IDiscountCalculateService;
 import com.liubo.domain.activity.service.trial.factory.DefaultActivityStrategyFactory;
-import com.liubo.types.design.framework.tree.StrategyHandler;
 import com.liubo.types.enums.ResponseCode;
 import com.liubo.types.exception.AppException;
 import jakarta.annotation.Resource;
@@ -29,7 +29,7 @@ import java.util.concurrent.TimeoutException;
  */
 @Slf4j
 @Service
-public class MarketNode extends AbstractGroupBuyMarketSupport<MarketProductEntity, DefaultActivityStrategyFactory.DynamicContext, TrialBalanceEntity> {
+public class MarketNode extends AbstractGroupBuyMarketSupport<MarketProductEntity, DefaultActivityStrategyFactory.ActivityStrategyContext, TrialBalanceEntity> {
 
     @Resource
     private TagNode tagNode;
@@ -41,7 +41,7 @@ public class MarketNode extends AbstractGroupBuyMarketSupport<MarketProductEntit
     private Map<String, IDiscountCalculateService> discountCalculateServiceMap;
 
     @Override
-    protected void multiThread(MarketProductEntity requestParameter, DefaultActivityStrategyFactory.DynamicContext dynamicContext) throws ExecutionException, InterruptedException, TimeoutException {
+    protected void multiThread(MarketProductEntity requestParameter, DefaultActivityStrategyFactory.ActivityStrategyContext activityStrategyContext) throws ExecutionException, InterruptedException, TimeoutException {
         // 查SC商品活动配置
         CompletableFuture<SCSkuActivityEntity> scSkuActivityFuture = CompletableFuture.supplyAsync(
                 () -> repository.querySCSkuActivityEntityBySCGoodsId(
@@ -70,23 +70,23 @@ public class MarketNode extends AbstractGroupBuyMarketSupport<MarketProductEntit
         }
 
         CompletableFuture.allOf(activityFuture, skuFuture).get(timeout, TimeUnit.MINUTES);
-        dynamicContext.setGroupBuyActivityDisCountVO(activityFuture.join());
-        dynamicContext.setSkuVO(skuFuture.get());
+        activityStrategyContext.setGroupBuyActivityDisCountVO(activityFuture.join());
+        activityStrategyContext.setSkuVO(skuFuture.get());
 
         log.info("拼团商品查询试算服务-MarketNode userId:{} 异步线程加载数据完成", requestParameter.getUserId());
     }
 
     @Override
-    protected TrialBalanceEntity doApply(MarketProductEntity requestParameter, DefaultActivityStrategyFactory.DynamicContext dynamicContext) throws Exception {
+    protected TrialBalanceEntity doApply(MarketProductEntity requestParameter, DefaultActivityStrategyFactory.ActivityStrategyContext activityStrategyContext) throws Exception {
         log.info("拼团商品查询试算服务-MarketNode userId:{} requestParameter:{}", requestParameter.getUserId(), JSON.toJSONString(requestParameter));
-        GroupBuyActivityDisCountVO groupBuyActivityDiscountVO = dynamicContext.getGroupBuyActivityDisCountVO();
+        GroupBuyActivityDisCountVO groupBuyActivityDiscountVO = activityStrategyContext.getGroupBuyActivityDisCountVO();
         if (null == groupBuyActivityDiscountVO) {
-            return route(requestParameter, dynamicContext);
+            return router(requestParameter, activityStrategyContext);
         }
         GroupBuyActivityDisCountVO.GroupBuyDiscount groupBuyDiscount = groupBuyActivityDiscountVO.getGroupBuyDiscount();
-        SkuVO skuVO = dynamicContext.getSkuVO();
+        SkuVO skuVO = activityStrategyContext.getSkuVO();
         if (null == groupBuyDiscount || null == skuVO) {
-            return route(requestParameter, dynamicContext);
+            return router(requestParameter, activityStrategyContext);
         }
         IDiscountCalculateService discountCalculateService = discountCalculateServiceMap.get(groupBuyDiscount.getMarketPlan().getCode());
         if (null == discountCalculateService) {
@@ -95,14 +95,14 @@ public class MarketNode extends AbstractGroupBuyMarketSupport<MarketProductEntit
         }
         // 折扣价格
         BigDecimal payPrice = discountCalculateService.calculateDiscount(requestParameter.getUserId(), skuVO.getOriginalPrice(), groupBuyDiscount);
-        dynamicContext.setDeductionPrice(skuVO.getOriginalPrice().subtract(payPrice));
-        dynamicContext.setPayPrice(payPrice);
-        return route(requestParameter, dynamicContext);
+        activityStrategyContext.setDeductionPrice(skuVO.getOriginalPrice().subtract(payPrice));
+        activityStrategyContext.setPayPrice(payPrice);
+        return router(requestParameter, activityStrategyContext);
     }
 
     @Override
-    public StrategyHandler<MarketProductEntity, DefaultActivityStrategyFactory.DynamicContext, TrialBalanceEntity> get(MarketProductEntity requestParameter, DefaultActivityStrategyFactory.DynamicContext dynamicContext) throws Exception {
-        if (null == dynamicContext.getGroupBuyActivityDisCountVO() || null == dynamicContext.getSkuVO()) {
+    public StrategyHandler<MarketProductEntity, DefaultActivityStrategyFactory.ActivityStrategyContext, TrialBalanceEntity> get(MarketProductEntity requestParameter, DefaultActivityStrategyFactory.ActivityStrategyContext activityStrategyContext) throws Exception {
+        if (null == activityStrategyContext.getGroupBuyActivityDisCountVO() || null == activityStrategyContext.getSkuVO()) {
             return errorNode;
         }
         return tagNode;

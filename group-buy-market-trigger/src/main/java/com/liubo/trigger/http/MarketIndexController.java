@@ -1,5 +1,6 @@
 package com.liubo.trigger.http;
 
+import cn.bugstack.wrench.rate.limiter.types.annotations.RateLimiterAccessInterceptor;
 import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSON;
 import com.liubo.api.IMarketIndexService;
@@ -36,12 +37,13 @@ public class MarketIndexController implements IMarketIndexService {
     @Resource
     private IIndexGroupBuyMarketService indexGroupBuyMarketService;
 
+    @RateLimiterAccessInterceptor(key = "userId", fallbackMethod = "queryGroupBuyMarketConfigFallBack", permitsPerSecond = 1.0d, blacklistCount = 1)
     @PostMapping(value = "query_group_buy_market_config")
     @Override
     public Response<GoodsMarketResponseDTO> queryGroupBuyMarketConfig(@RequestBody GoodsMarketRequestDTO goodsMarketRequestDTO) {
         try {
             log.info("查询拼团营销配置开始:{} goodsId:{}", goodsMarketRequestDTO.getUserId(), goodsMarketRequestDTO.getGoodsId());
-            if (StrUtil.hasBlank(goodsMarketRequestDTO.getUserId(),goodsMarketRequestDTO.getSource(),goodsMarketRequestDTO.getChannel(),goodsMarketRequestDTO.getGoodsId())){
+            if (StrUtil.hasBlank(goodsMarketRequestDTO.getUserId(), goodsMarketRequestDTO.getSource(), goodsMarketRequestDTO.getChannel(), goodsMarketRequestDTO.getGoodsId())) {
                 return Response.<GoodsMarketResponseDTO>builder()
                         .code(ResponseCode.ILLEGAL_PARAMETER.getCode())
                         .info(ResponseCode.ILLEGAL_PARAMETER.getInfo())
@@ -119,5 +121,13 @@ public class MarketIndexController implements IMarketIndexService {
                     .info(ResponseCode.UN_ERROR.getInfo())
                     .build();
         }
+    }
+
+    public Response<GoodsMarketResponseDTO> queryGroupBuyMarketConfigFallBack(@RequestBody GoodsMarketRequestDTO requestDTO) {
+        log.error("查询拼团营销配置限流:{}", requestDTO.getUserId());
+        return Response.<GoodsMarketResponseDTO>builder()
+                .code(ResponseCode.RATE_LIMITER.getCode())
+                .info(ResponseCode.RATE_LIMITER.getInfo())
+                .build();
     }
 }

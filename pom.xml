@@ -140,6 +140,14 @@
                 <artifactId>rocketmq-spring-boot-starter</artifactId>
                 <version>2.3.4</version>
             </dependency>
+            <!-- Source: https://mvnrepository.com/artifact/cn.bugstack.wrench/xfg-wrench-bom -->
+            <dependency>
+                <groupId>cn.bugstack.wrench</groupId>
+                <artifactId>xfg-wrench-bom</artifactId>
+                <version>3.3.0</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
 
             <!-- 工程模块 -->
             <dependency>

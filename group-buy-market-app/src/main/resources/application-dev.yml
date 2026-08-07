@@ -52,7 +52,13 @@ rocketmq:
 # MyBatis 配置【如需使用记得打开】
 mybatis-plus:
   mapper-locations: classpath*:mybatis/mapper/**/*.xml
-
+xfg:
+  wrench:
+    config:
+      system: group-buy-market
+      register:
+        host: 127.0.0.1
+        port: 16379
 # 日志
 logging:
   level:

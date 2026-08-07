@@ -1,9 +1,9 @@
 package com.liubo.test.types;
 
+import cn.bugstack.wrench.design.framework.link.model2.chain.BusinessLinkedList;
 import com.alibaba.fastjson.JSON;
 import com.liubo.test.types.rule02.factory.Rule02TradeRuleFactory;
 import com.liubo.test.types.rule02.logic.XxxResponse;
-import com.liubo.types.design.framework.link.model2.chain.BusinessLinkedList;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.Test;

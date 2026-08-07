@@ -1,5 +1,8 @@
 package com.liubo.domain.trade.service.settlement.factory;
 
+import cn.bugstack.wrench.design.framework.link.model2.DynamicContext;
+import cn.bugstack.wrench.design.framework.link.model2.LinkArmory;
+import cn.bugstack.wrench.design.framework.link.model2.chain.BusinessLinkedList;
 import com.liubo.domain.trade.model.entity.GroupBuyTeamEntity;
 import com.liubo.domain.trade.model.entity.MarketPayOrderEntity;
 import com.liubo.domain.trade.model.entity.TradeSettlementRuleCommandEntity;
@@ -8,8 +11,6 @@ import com.liubo.domain.trade.service.settlement.filter.EndRuleFilter;
 import com.liubo.domain.trade.service.settlement.filter.OutTradeNoRuleFilter;
 import com.liubo.domain.trade.service.settlement.filter.SCRuleFilter;
 import com.liubo.domain.trade.service.settlement.filter.SettableRuleFilter;
-import com.liubo.types.design.framework.link.model2.LinkArmory;
-import com.liubo.types.design.framework.link.model2.chain.BusinessLinkedList;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -27,11 +28,11 @@ import org.springframework.stereotype.Service;
 public class TradeSettlementRuleFilterFactory {
 
     @Bean("tradeSettlementRuleFilter")
-    public BusinessLinkedList<TradeSettlementRuleCommandEntity, TradeSettlementRuleFilterFactory.DynamicContext, TradeSettlementRuleFilterBackEntity> tradeRuleFilter(
+    public BusinessLinkedList<TradeSettlementRuleCommandEntity, TradeSettlementContext, TradeSettlementRuleFilterBackEntity> tradeRuleFilter(
             SCRuleFilter scRuleFilter, OutTradeNoRuleFilter outTradeNoRuleFilter,
             SettableRuleFilter settableRuleFilter, EndRuleFilter endRuleFilter) {
 
-        LinkArmory<TradeSettlementRuleCommandEntity, TradeSettlementRuleFilterFactory.DynamicContext, TradeSettlementRuleFilterBackEntity> tradeRuleFilter =
+        LinkArmory<TradeSettlementRuleCommandEntity, TradeSettlementContext, TradeSettlementRuleFilterBackEntity> tradeRuleFilter =
                 new LinkArmory<>("交易结算规则过滤链", scRuleFilter, outTradeNoRuleFilter, settableRuleFilter, endRuleFilter);
         return tradeRuleFilter.getLogicLink();
     }
@@ -41,7 +42,7 @@ public class TradeSettlementRuleFilterFactory {
     @Builder
     @AllArgsConstructor
     @NoArgsConstructor
-    public static class DynamicContext {
+    public static class TradeSettlementContext extends DynamicContext {
         private MarketPayOrderEntity marketPayOrderEntity;
         private GroupBuyTeamEntity groupBuyTeamEntity;
     }

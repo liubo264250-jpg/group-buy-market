@@ -1,13 +1,14 @@
 package com.liubo.domain.trade.service.lock.factory;
 
+import cn.bugstack.wrench.design.framework.link.model2.DynamicContext;
+import cn.bugstack.wrench.design.framework.link.model2.LinkArmory;
+import cn.bugstack.wrench.design.framework.link.model2.chain.BusinessLinkedList;
 import cn.hutool.core.util.StrUtil;
 import com.liubo.domain.trade.model.entity.GroupBuyActivityEntity;
 import com.liubo.domain.trade.model.entity.TradeLockRuleCommandEntity;
 import com.liubo.domain.trade.model.entity.TradeLockRuleFilterBackEntity;
 import com.liubo.domain.trade.service.lock.filter.ActivityUsabilityRuleFilter;
 import com.liubo.domain.trade.service.lock.filter.UserTakeLimitRuleFilter;
-import com.liubo.types.design.framework.link.model2.LinkArmory;
-import com.liubo.types.design.framework.link.model2.chain.BusinessLinkedList;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -26,10 +27,10 @@ public class TradeLockRuleFilterFactory {
 
 
     @Bean("tradeLockRuleFilter")
-    public BusinessLinkedList<TradeLockRuleCommandEntity, TradeLockRuleFilterFactory.DynamicContext, TradeLockRuleFilterBackEntity> tradeRuleFilter(
+    public BusinessLinkedList<TradeLockRuleCommandEntity, TradeLockRuleContext, TradeLockRuleFilterBackEntity> tradeRuleFilter(
             ActivityUsabilityRuleFilter activityUsabilityRuleFilter, UserTakeLimitRuleFilter userTakeLimitRuleFilter) {
 
-        LinkArmory<TradeLockRuleCommandEntity, DynamicContext, TradeLockRuleFilterBackEntity> tradeRuleFilter =
+        LinkArmory<TradeLockRuleCommandEntity, TradeLockRuleContext, TradeLockRuleFilterBackEntity> tradeRuleFilter =
                 new LinkArmory<>("交易规则过滤链", activityUsabilityRuleFilter, userTakeLimitRuleFilter);
         return tradeRuleFilter.getLogicLink();
     }
@@ -38,7 +39,7 @@ public class TradeLockRuleFilterFactory {
     @Builder
     @AllArgsConstructor
     @NoArgsConstructor
-    public static class DynamicContext {
+    public static class TradeLockRuleContext extends DynamicContext {
         private String teamStockKey = "group_buy_market_team_stock_key_";
         private GroupBuyActivityEntity groupBuyActivity;
         private Integer UserTakeOrderCount;

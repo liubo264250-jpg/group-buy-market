@@ -1,8 +1,8 @@
 package com.liubo.test.types;
 
+import cn.bugstack.wrench.design.framework.link.model1.ILogicLink;
 import com.alibaba.fastjson.JSON;
 import com.liubo.test.types.rule01.factory.Rule01TradeRuleFactory;
-import com.liubo.types.design.framework.link.model1.ILogicLink;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.Test;

@@ -1,12 +1,12 @@
 package com.liubo.domain.trade.service.settlement.filter;
 
+import cn.bugstack.wrench.design.framework.link.model2.handler.ILogicHandler;
 import com.liubo.domain.trade.adapter.repository.ITradeRepository;
 import com.liubo.domain.trade.model.entity.GroupBuyTeamEntity;
 import com.liubo.domain.trade.model.entity.MarketPayOrderEntity;
 import com.liubo.domain.trade.model.entity.TradeSettlementRuleCommandEntity;
 import com.liubo.domain.trade.model.entity.TradeSettlementRuleFilterBackEntity;
 import com.liubo.domain.trade.service.settlement.factory.TradeSettlementRuleFilterFactory;
-import com.liubo.types.design.framework.link.model2.handler.ILogicHandler;
 import com.liubo.types.enums.ResponseCode;
 import com.liubo.types.exception.AppException;
 import jakarta.annotation.Resource;
@@ -21,13 +21,13 @@ import java.util.Date;
  */
 @Slf4j
 @Service
-public class SettableRuleFilter implements ILogicHandler<TradeSettlementRuleCommandEntity, TradeSettlementRuleFilterFactory.DynamicContext, TradeSettlementRuleFilterBackEntity> {
+public class SettableRuleFilter implements ILogicHandler<TradeSettlementRuleCommandEntity, TradeSettlementRuleFilterFactory.TradeSettlementContext, TradeSettlementRuleFilterBackEntity> {
 
     @Resource
     private ITradeRepository repository;
 
     @Override
-    public TradeSettlementRuleFilterBackEntity apply(TradeSettlementRuleCommandEntity requestParameter, TradeSettlementRuleFilterFactory.DynamicContext dynamicContext) throws Exception {
+    public TradeSettlementRuleFilterBackEntity apply(TradeSettlementRuleCommandEntity requestParameter, TradeSettlementRuleFilterFactory.TradeSettlementContext dynamicContext) throws Exception {
         log.info("结算规则过滤-有效时间校验{} outTradeNo:{}", requestParameter.getUserId(), requestParameter.getOutTradeNo());
 
         // 上下文；获取数据

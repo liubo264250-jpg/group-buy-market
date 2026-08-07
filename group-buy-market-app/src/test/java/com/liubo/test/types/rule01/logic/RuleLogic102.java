@@ -1,7 +1,7 @@
 package com.liubo.test.types.rule01.logic;
 
+import cn.bugstack.wrench.design.framework.link.model1.AbstractLogicLink;
 import com.liubo.test.types.rule01.factory.Rule01TradeRuleFactory;
-import com.liubo.types.design.framework.link.model1.AbstractLogicLink;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 

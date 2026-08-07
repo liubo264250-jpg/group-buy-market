@@ -1,12 +1,12 @@
 package com.liubo.domain.trade.service.lock;
 
+import cn.bugstack.wrench.design.framework.link.model2.chain.BusinessLinkedList;
 import com.liubo.domain.trade.adapter.repository.ITradeRepository;
 import com.liubo.domain.trade.model.aggregate.GroupBuyOrderAggregate;
 import com.liubo.domain.trade.model.entity.*;
 import com.liubo.domain.trade.model.valobj.GroupBuyProgressVO;
 import com.liubo.domain.trade.service.ITradeOrderService;
 import com.liubo.domain.trade.service.lock.factory.TradeLockRuleFilterFactory;
-import com.liubo.types.design.framework.link.model2.chain.BusinessLinkedList;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -23,7 +23,7 @@ public class TradeOrderService implements ITradeOrderService {
     private ITradeRepository repository;
 
     @Resource
-    private BusinessLinkedList<TradeLockRuleCommandEntity, TradeLockRuleFilterFactory.DynamicContext, TradeLockRuleFilterBackEntity> tradeLockRuleFilter;
+    private BusinessLinkedList<TradeLockRuleCommandEntity, TradeLockRuleFilterFactory.TradeLockRuleContext, TradeLockRuleFilterBackEntity> tradeLockRuleFilter;
 
     @Override
     public MarketPayOrderEntity queryMarketPayOrderByOutTradeNo(String userId, String outTradeNo) {
@@ -46,7 +46,7 @@ public class TradeOrderService implements ITradeOrderService {
                         .userId(userEntity.getUserId())
                         .teamId(payActivityEntity.getTeamId())
                         .build(),
-                new TradeLockRuleFilterFactory.DynamicContext());
+                new TradeLockRuleFilterFactory.TradeLockRuleContext());
         // 已参与拼团量 - 用于构建数据库唯一索引使用，确保用户只能在一个活动上参与固定的次数
         Integer userTakeOrderCount = tradeRuleFilterBackEntity.getUserTakeOrderCount();
 

@@ -20,7 +20,7 @@ import java.util.stream.Collectors;
  * 2026/7/25 09:15
  */
 @Repository
-public class ActivityRepository implements IActivityRepository {
+public class ActivityRepository extends AbstractRepository implements IActivityRepository {
 
     @Resource
     private SkuMapper skuMapper;
@@ -47,8 +47,8 @@ public class ActivityRepository implements IActivityRepository {
     private GroupBuyOrderListMapper groupBuyOrderListMapper;
 
     @Override
-    public SCSkuActivityEntity querySCSkuActivityEntityBySCGoodsId(String source, String channel, String goodsId,Long activityId) {
-        ScSkuActivity scSkuActivityPO = scSkuActivityMapper.querySCSkuActivityBySCGoodsId(source, channel, goodsId,activityId);
+    public SCSkuActivityEntity querySCSkuActivityEntityBySCGoodsId(String source, String channel, String goodsId, Long activityId) {
+        ScSkuActivity scSkuActivityPO = scSkuActivityMapper.querySCSkuActivityBySCGoodsId(source, channel, goodsId, activityId);
         return Optional.ofNullable(scSkuActivityPO)
                 .map(item -> SCSkuActivityEntity.builder()
                         .activityId(item.getActivityId())
@@ -61,9 +61,14 @@ public class ActivityRepository implements IActivityRepository {
 
     @Override
     public GroupBuyActivityDisCountVO queryGroupBuyActivityDiscountVO(Long activityId) {
-        GroupBuyActivity groupBuyActivityPO = groupBuyActivityMapper.queryValidGroupBuyActivityId(activityId);
+        String groupBuyActivityCacheKey = GroupBuyActivity.cacheRedisKey(activityId);
+        GroupBuyActivity groupBuyActivityPO = getFromCacheDB(groupBuyActivityCacheKey, () -> groupBuyActivityMapper.queryValidGroupBuyActivityId(activityId));
+        if (null == groupBuyActivityPO) return null;
+
         String discountId = groupBuyActivityPO.getDiscountId();
-        GroupBuyDiscount groupBuyDiscountPO = groupBuyDiscountMapper.queryGroupBuyActivityDiscountByDiscountId(discountId);
+        String groupBuyDiscountCacheKey = GroupBuyDiscount.cacheRedisKey(discountId);
+        GroupBuyDiscount groupBuyDiscountPO = getFromCacheDB(groupBuyDiscountCacheKey, () -> groupBuyDiscountMapper.queryGroupBuyActivityDiscountByDiscountId(discountId));
+
         GroupBuyActivityDisCountVO.GroupBuyDiscount groupBuyDiscount = Optional.ofNullable(groupBuyDiscountPO)
                 .map(item -> GroupBuyActivityDisCountVO.GroupBuyDiscount.builder()
                         .discountName(item.getDiscountName())
@@ -124,7 +129,7 @@ public class ActivityRepository implements IActivityRepository {
     @Override
     public List<UserGroupBuyOrderDetailEntity> queryInProgressUserGroupBuyOrderDetailListByOwner(Long activityId, String userId, int ownerCount) {
         // 1. 根据用户ID、活动ID，查询用户参与的拼团队伍
-        List<GroupBuyOrderList> groupBuyOrderLists = groupBuyOrderListMapper.queryInProgressUserGroupBuyOrderDetailListByUserId(activityId,userId,ownerCount);
+        List<GroupBuyOrderList> groupBuyOrderLists = groupBuyOrderListMapper.queryInProgressUserGroupBuyOrderDetailListByUserId(activityId, userId, ownerCount);
         if (null == groupBuyOrderLists || groupBuyOrderLists.isEmpty()) return null;
 
         // 2. 过滤队伍获取 TeamId
@@ -168,7 +173,7 @@ public class ActivityRepository implements IActivityRepository {
     @Override
     public List<UserGroupBuyOrderDetailEntity> queryInProgressUserGroupBuyOrderDetailListByRandom(Long activityId, String userId, int randomCount) {
         // 1. 根据用户ID、活动ID，查询用户参与的拼团队伍
-        List<GroupBuyOrderList> groupBuyOrderLists = groupBuyOrderListMapper.queryInProgressUserGroupBuyOrderDetailListByRandom(activityId,userId,randomCount * 2);
+        List<GroupBuyOrderList> groupBuyOrderLists = groupBuyOrderListMapper.queryInProgressUserGroupBuyOrderDetailListByRandom(activityId, userId, randomCount * 2);
         if (null == groupBuyOrderLists || groupBuyOrderLists.isEmpty()) return null;
 
         // 判断总量是否大于 randomCount

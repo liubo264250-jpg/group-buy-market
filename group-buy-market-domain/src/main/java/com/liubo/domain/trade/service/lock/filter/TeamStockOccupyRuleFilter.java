@@ -1,12 +1,12 @@
 package com.liubo.domain.trade.service.lock.filter;
 
+import cn.bugstack.wrench.design.framework.link.model2.handler.ILogicHandler;
 import cn.hutool.core.util.StrUtil;
 import com.liubo.domain.trade.adapter.repository.ITradeRepository;
 import com.liubo.domain.trade.model.entity.GroupBuyActivityEntity;
 import com.liubo.domain.trade.model.entity.TradeLockRuleCommandEntity;
 import com.liubo.domain.trade.model.entity.TradeLockRuleFilterBackEntity;
 import com.liubo.domain.trade.service.lock.factory.TradeLockRuleFilterFactory;
-import com.liubo.types.design.framework.link.model2.handler.ILogicHandler;
 import com.liubo.types.enums.ResponseCode;
 import com.liubo.types.exception.AppException;
 import jakarta.annotation.Resource;
@@ -19,14 +19,14 @@ import org.springframework.stereotype.Service;
  */
 @Slf4j
 @Service
-public class TeamStockOccupyRuleFilter implements ILogicHandler<TradeLockRuleCommandEntity, TradeLockRuleFilterFactory.DynamicContext, TradeLockRuleFilterBackEntity> {
+public class TeamStockOccupyRuleFilter implements ILogicHandler<TradeLockRuleCommandEntity, TradeLockRuleFilterFactory.TradeLockRuleContext, TradeLockRuleFilterBackEntity> {
 
     @Resource
     private ITradeRepository repository;
 
 
     @Override
-    public TradeLockRuleFilterBackEntity apply(TradeLockRuleCommandEntity requestParameter, TradeLockRuleFilterFactory.DynamicContext dynamicContext) throws Exception {
+    public TradeLockRuleFilterBackEntity apply(TradeLockRuleCommandEntity requestParameter, TradeLockRuleFilterFactory.TradeLockRuleContext dynamicContext) throws Exception {
         log.info("交易规则过滤-组队库存校验{} activityId:{}", requestParameter.getUserId(), requestParameter.getActivityId());
 
         // 1. teamId 为空，则为首次开团，不做拼团组队目标量库存限制
