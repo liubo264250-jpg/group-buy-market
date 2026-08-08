@@ -50,6 +50,7 @@ public class NotifyTaskEntity {
      */
     private String notifyType;
 
+    private String uuid;
     /**
      * 回调类型（HTTP、MQ
      */

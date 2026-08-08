@@ -39,6 +39,10 @@ public class NotifyTask {
     @TableField(value = "notify_url")
     private String notifyUrl;
 
+    /** 回调种类 */
+    @TableField(value = "notify_category")
+    private String notifyCategory;
+
     /**
      * 回调次数
      */
@@ -68,6 +72,12 @@ public class NotifyTask {
      */
     @TableField(value = "notify_mq")
     private String notifyMQ;
+
+    /**
+     * uuid
+     */
+    @TableField(value = "uuid")
+    private String uuid;
 
     /**
      * 创建时间

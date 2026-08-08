@@ -5,6 +5,7 @@ import com.alibaba.fastjson.JSON;
 import com.liubo.domain.support.IdGeneratorFactory;
 import com.liubo.domain.trade.adapter.repository.ITradeRepository;
 import com.liubo.domain.trade.model.aggregate.GroupBuyOrderAggregate;
+import com.liubo.domain.trade.model.aggregate.GroupBuyRefundAggregate;
 import com.liubo.domain.trade.model.aggregate.GroupBuyTeamSettlementAggregate;
 import com.liubo.domain.trade.model.entity.*;
 import com.liubo.domain.trade.model.valobj.*;
@@ -68,6 +69,9 @@ public class TradeRepository implements ITradeRepository {
 
     @Resource
     private IRedisService redisService;
+
+    @Value("${rocketmq.topic.team_refund}")
+    private String topicTeamRefund;
 
     @Override
     public MarketPayOrderEntity queryMarketPayOrderEntityByOutTradeNo(String userId, String outTradeNo) {
@@ -248,7 +252,7 @@ public class TradeRepository implements ITradeRepository {
         // 判断是否拼团完成，拼团完成发送消息
         // 3. 更新拼团完成状态
         if (groupBuyTeamEntity.getTargetCount() - groupBuyTeamEntity.getCompleteCount() == 1) {
-            int updateOrderStatusCount = groupBuyOrderMapper.updateOrderStatus(groupBuyTeamEntity.getTeamId(), GroupBuyTeamStatusVO.SUCCESS.getCode());
+            int updateOrderStatusCount = groupBuyOrderMapper.updateOrderStatus(groupBuyTeamEntity.getTeamId(), GroupBuyTeamStatusVO.COMPLETE.getCode());
             if (1 != updateOrderStatusCount) {
                 throw new AppException(ResponseCode.E0005);
             }
@@ -261,6 +265,7 @@ public class TradeRepository implements ITradeRepository {
             notifyTask.setActivityId(groupBuyTeamEntity.getActivityId());
             notifyTask.setTeamId(groupBuyTeamEntity.getTeamId());
             notifyTask.setNotifyType(notifyConfigVO.getNotifyType().getCode());
+            notifyTask.setNotifyCategory(TaskNotifyCategoryVO.TRADE_SETTLEMENT.getCode());
             notifyTask.setNotifyMQ(NotifyTypeVO.MQ.equals(notifyConfigVO.getNotifyType()) ? notifyConfigVO.getNotifyMQ() : null);
             notifyTask.setNotifyUrl(NotifyTypeVO.HTTP.equals(notifyConfigVO.getNotifyType()) ? notifyConfigVO.getNotifyUrl() : null);
             notifyTask.setNotifyCount(0);
@@ -269,7 +274,7 @@ public class TradeRepository implements ITradeRepository {
                 put("teamId", groupBuyTeamEntity.getTeamId());
                 put("outTradeNoList", outTradeNoList);
             }}));
-
+            notifyTask.setUuid(teamId + Constants.UNDERLINE + TaskNotifyCategoryVO.TRADE_SETTLEMENT.getCode() + Constants.UNDERLINE + outTradeNo);
             notifyTaskMapper.saveNotifyTask(notifyTask);
             return NotifyTaskEntity.builder()
                     .teamId(notifyTask.getTeamId())
@@ -331,5 +336,176 @@ public class TradeRepository implements ITradeRepository {
     public void recoveryTeamStock(String recoveryTeamStockKey, Integer validTime) {
         if (StrUtil.isBlank(recoveryTeamStockKey)) return;
         redisService.incr(recoveryTeamStockKey);
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public NotifyTaskEntity unpaid2Refund(GroupBuyRefundAggregate groupBuyRefundAggregate) {
+        TradeRefundOrderEntity tradeRefundOrderEntity = groupBuyRefundAggregate.getTradeRefundOrderEntity();
+        GroupBuyProgressVO groupBuyProgress = groupBuyRefundAggregate.getGroupBuyProgress();
+
+        String userId = tradeRefundOrderEntity.getUserId();
+        String orderId = tradeRefundOrderEntity.getOrderId();
+        int updateUnpaid2RefundCount = groupBuyOrderListMapper.unpaid2Refund(userId, orderId);
+        if (1 != updateUnpaid2RefundCount) {
+            log.error("逆向流程，更新订单状态(退单)失败 {} {}", userId, orderId);
+            throw new AppException(ResponseCode.UPDATE_ZERO);
+        }
+
+        String teamId = tradeRefundOrderEntity.getTeamId();
+        Integer lockCount = groupBuyProgress.getLockCount();
+
+        int updateTeamUnpaid2Refund = groupBuyOrderMapper.unpaid2Refund(teamId,lockCount);
+        if (1 != updateTeamUnpaid2Refund) {
+            log.error("逆向流程，更新组队记录(退单)失败 {} {}", userId, orderId);
+            throw new AppException(ResponseCode.UPDATE_ZERO);
+        }
+        // 本地消息任务表
+        NotifyTask notifyTask = new NotifyTask();
+        notifyTask.setActivityId(tradeRefundOrderEntity.getActivityId());
+        notifyTask.setTeamId(tradeRefundOrderEntity.getTeamId());
+        notifyTask.setNotifyCategory(TaskNotifyCategoryVO.TRADE_UNPAID2REFUND.getCode());
+        notifyTask.setNotifyType(NotifyTypeVO.MQ.getCode());
+        notifyTask.setNotifyMQ(topicTeamRefund);
+        notifyTask.setNotifyCount(0);
+        notifyTask.setNotifyStatus(0);
+        notifyTask.setUuid(tradeRefundOrderEntity.getTeamId() + Constants.UNDERLINE + TaskNotifyCategoryVO.TRADE_UNPAID2REFUND.getCode() + Constants.UNDERLINE + tradeRefundOrderEntity.getOrderId());
+
+        notifyTask.setParameterJson(JSON.toJSONString(new HashMap<String, Object>() {{
+            put("type", RefundTypeVO.PAID_FORMED.getCode());
+            put("userId", tradeRefundOrderEntity.getUserId());
+            put("teamId", tradeRefundOrderEntity.getTeamId());
+            put("orderId", tradeRefundOrderEntity.getOrderId());
+            put("activityId", tradeRefundOrderEntity.getActivityId());
+        }}));
+
+        notifyTaskMapper.saveNotifyTask(notifyTask);
+
+        return NotifyTaskEntity.builder()
+                .teamId(notifyTask.getTeamId())
+                .notifyType(notifyTask.getNotifyType())
+                .notifyMQ(notifyTask.getNotifyMQ())
+                .notifyCount(notifyTask.getNotifyCount())
+                .parameterJson(notifyTask.getParameterJson())
+                .uuid(notifyTask.getUuid())
+                .build();
+
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public NotifyTaskEntity paid2Refund(GroupBuyRefundAggregate groupBuyRefundAggregate) {
+        TradeRefundOrderEntity tradeRefundOrderEntity = groupBuyRefundAggregate.getTradeRefundOrderEntity();
+        GroupBuyProgressVO groupBuyProgress = groupBuyRefundAggregate.getGroupBuyProgress();
+        // 保留userId，企业中往往会根据 userId 作为分库分表路由键，如果将来做分库分表也可以方便处理
+        String userId = tradeRefundOrderEntity.getUserId();
+        String orderId = tradeRefundOrderEntity.getOrderId();
+
+        int updatePaid2RefundCount = groupBuyOrderListMapper.paid2Refund(userId,orderId);
+        if (1 != updatePaid2RefundCount) {
+            log.error("逆向流程-paid2Refund，更新订单状态(退单)失败 {} {}", tradeRefundOrderEntity.getUserId(), tradeRefundOrderEntity.getOrderId());
+            throw new AppException(ResponseCode.UPDATE_ZERO);
+        }
+        String teamId = tradeRefundOrderEntity.getTeamId();
+        Integer lockCount = groupBuyProgress.getLockCount();
+        Integer completeCount = groupBuyProgress.getCompleteCount();
+        int updateTeamPaid2Refund = groupBuyOrderMapper.paid2Refund(teamId,lockCount,completeCount);
+        if (1 != updateTeamPaid2Refund) {
+            log.error("逆向流程-paid2Refund，更新组队记录(退单)失败 {} {}", tradeRefundOrderEntity.getUserId(), tradeRefundOrderEntity.getOrderId());
+            throw new AppException(ResponseCode.UPDATE_ZERO);
+        }
+
+        // 本地消息任务表
+        NotifyTask notifyTask = new NotifyTask();
+        notifyTask.setActivityId(tradeRefundOrderEntity.getActivityId());
+        notifyTask.setTeamId(teamId);
+        notifyTask.setNotifyType(NotifyTypeVO.MQ.getCode());
+        notifyTask.setNotifyCategory(TaskNotifyCategoryVO.TRADE_PAID2REFUND.getCode());
+        notifyTask.setNotifyMQ(topicTeamRefund);
+        notifyTask.setNotifyCount(0);
+        notifyTask.setNotifyStatus(0);
+        notifyTask.setUuid(tradeRefundOrderEntity.getTeamId() + Constants.UNDERLINE + TaskNotifyCategoryVO.TRADE_PAID2REFUND.getCode() + Constants.UNDERLINE + tradeRefundOrderEntity.getOrderId());
+        notifyTask.setParameterJson(JSON.toJSONString(new HashMap<String, Object>() {{
+            put("type", RefundTypeVO.PAID_UNFORMED.getCode());
+            put("userId", tradeRefundOrderEntity.getUserId());
+            put("teamId", teamId);
+            put("orderId", tradeRefundOrderEntity.getOrderId());
+            put("activityId", tradeRefundOrderEntity.getActivityId());
+        }}));
+
+        notifyTaskMapper.saveNotifyTask(notifyTask);
+        return NotifyTaskEntity.builder()
+                .teamId(notifyTask.getTeamId())
+                .notifyType(notifyTask.getNotifyType())
+                .notifyMQ(notifyTask.getNotifyMQ())
+                .notifyCount(notifyTask.getNotifyCount())
+                .parameterJson(notifyTask.getParameterJson())
+                .uuid(notifyTask.getUuid())
+                .build();
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public NotifyTaskEntity paidTeam2Refund(GroupBuyRefundAggregate groupBuyRefundAggregate) {
+        TradeRefundOrderEntity tradeRefundOrderEntity = groupBuyRefundAggregate.getTradeRefundOrderEntity();
+        GroupBuyProgressVO groupBuyProgress = groupBuyRefundAggregate.getGroupBuyProgress();
+        GroupTypeVO groupTypeVO = groupBuyRefundAggregate.getGroupTypeVO();
+
+        String userId = tradeRefundOrderEntity.getUserId();
+        String orderId = tradeRefundOrderEntity.getOrderId();
+
+        int updatePaid2RefundCount = groupBuyOrderListMapper.paidTeam2Refund(userId,orderId);
+        if (1 != updatePaid2RefundCount) {
+            log.error("逆向流程-paidTeam2Refund，更新订单状态(退单)失败 {} {}", tradeRefundOrderEntity.getUserId(), tradeRefundOrderEntity.getOrderId());
+            throw new AppException(ResponseCode.UPDATE_ZERO);
+        }
+        String teamId = tradeRefundOrderEntity.getTeamId();
+        Integer lockCount = groupBuyProgress.getLockCount();
+        Integer completeCount = groupBuyProgress.getCompleteCount();
+
+        // 根据拼团组队量更新状态。组队最后一个人->更新组队失败，组队还有其他人->更新组队完成含退单
+        if (GroupTypeVO.COMPLETE_FAIL.equals(groupTypeVO)) {
+            int updateTeamPaid2Refund = groupBuyOrderMapper.paidTeam2Refund(teamId,lockCount,completeCount);
+            if (1 != updateTeamPaid2Refund) {
+                log.error("逆向流程-paidTeam2Refund，更新组队记录(退单)失败 {} {}", tradeRefundOrderEntity.getUserId(), tradeRefundOrderEntity.getOrderId());
+                throw new AppException(ResponseCode.UPDATE_ZERO);
+            }
+        } else if (GroupTypeVO.FAIL.equals(groupTypeVO)){
+            int updateTeamPaid2RefundFail = groupBuyOrderMapper.paidTeam2RefundFail(teamId,lockCount,completeCount);
+            if (1 != updateTeamPaid2RefundFail) {
+                log.error("逆向流程-updateTeamPaid2RefundFail，更新组队记录(退单)失败 {} {}", tradeRefundOrderEntity.getUserId(), tradeRefundOrderEntity.getOrderId());
+                throw new AppException(ResponseCode.UPDATE_ZERO);
+            }
+        }
+
+        // 本地消息任务表
+        NotifyTask notifyTask = new NotifyTask();
+        notifyTask.setActivityId(tradeRefundOrderEntity.getActivityId());
+        notifyTask.setTeamId(tradeRefundOrderEntity.getTeamId());
+        notifyTask.setNotifyCategory(TaskNotifyCategoryVO.TRADE_PAID_TEAM2REFUND.getCode());
+        notifyTask.setNotifyType(NotifyTypeVO.MQ.getCode());
+        notifyTask.setNotifyMQ(topicTeamRefund);
+        notifyTask.setNotifyCount(0);
+        notifyTask.setNotifyStatus(0);
+        notifyTask.setUuid(tradeRefundOrderEntity.getTeamId() + Constants.UNDERLINE + TaskNotifyCategoryVO.TRADE_PAID_TEAM2REFUND.getCode() + Constants.UNDERLINE + tradeRefundOrderEntity.getOrderId());
+
+        notifyTask.setParameterJson(JSON.toJSONString(new HashMap<String, Object>() {{
+            put("type", RefundTypeVO.PAID_FORMED.getCode());
+            put("userId", tradeRefundOrderEntity.getUserId());
+            put("teamId", tradeRefundOrderEntity.getTeamId());
+            put("orderId", tradeRefundOrderEntity.getOrderId());
+            put("activityId", tradeRefundOrderEntity.getActivityId());
+        }}));
+
+        notifyTaskMapper.saveNotifyTask(notifyTask);
+
+        return NotifyTaskEntity.builder()
+                .teamId(notifyTask.getTeamId())
+                .notifyType(notifyTask.getNotifyType())
+                .notifyMQ(notifyTask.getNotifyMQ())
+                .notifyCount(notifyTask.getNotifyCount())
+                .parameterJson(notifyTask.getParameterJson())
+                .uuid(notifyTask.getUuid())
+                .build();
     }
 }

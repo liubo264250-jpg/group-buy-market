@@ -1,0 +1,12 @@
+package com.liubo.domain.trade.service;
+
+import com.liubo.domain.trade.model.entity.TradeRefundBehaviorEntity;
+import com.liubo.domain.trade.model.entity.TradeRefundCommandEntity;
+
+/**
+ * @author 68
+ * 2026/8/8 13:02
+ */
+public interface ITradeRefundOrderService {
+    TradeRefundBehaviorEntity refundOrder(TradeRefundCommandEntity commandEntity);
+}

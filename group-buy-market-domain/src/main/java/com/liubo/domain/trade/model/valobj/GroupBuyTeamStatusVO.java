@@ -13,8 +13,8 @@ import java.util.Map;
 @Getter
 @AllArgsConstructor
 public enum GroupBuyTeamStatusVO {
-    GROUP_BUYING(0, "拼单中"),
-    SUCCESS(1, "完成"),
+    PROGRESS(0, "拼单中"),
+    COMPLETE(1, "完成"),
     FAIL(2, "失败"),
     ;
 

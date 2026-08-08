@@ -1,7 +1,7 @@
 package com.liubo.trigger.job;
 
 import com.alibaba.fastjson.JSON;
-import com.liubo.domain.trade.service.ITradeSettlementOrderService;
+import com.liubo.domain.trade.service.ITradeTaskService;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.redisson.api.RLock;
@@ -21,7 +21,7 @@ import java.util.concurrent.TimeUnit;
 public class GroupBuyNotifyJob {
 
     @Resource
-    private ITradeSettlementOrderService tradeSettlementOrderService;
+    private ITradeTaskService tradeTaskService;
 
     @Resource
     private RedissonClient redissonClient;
@@ -32,7 +32,7 @@ public class GroupBuyNotifyJob {
         try {
             boolean tryLock = lock.tryLock(3, 0, TimeUnit.SECONDS);
             if (!tryLock) return;
-            Map<String, Integer> result = tradeSettlementOrderService.execSettlementNotifyJob();
+            Map<String, Integer> result = tradeTaskService.execNotifyJob();
             log.info("定时任务，回调通知拼团完结任务 result:{}", JSON.toJSONString(result));
         } catch (Exception e) {
             log.error("定时任务，回调通知拼团完结任务失败", e);

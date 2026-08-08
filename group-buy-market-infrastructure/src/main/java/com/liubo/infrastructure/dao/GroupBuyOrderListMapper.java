@@ -30,6 +30,12 @@ public interface GroupBuyOrderListMapper extends BaseMapper<GroupBuyOrderList> {
     List<GroupBuyOrderList> queryInProgressUserGroupBuyOrderDetailListByActivityId(@Param("activityId") Long activityId);
 
     void saveGroupBuyOrderList(GroupBuyOrderList groupBuyOrderList);
+
+    int unpaid2Refund(@Param("userId") String userId,@Param("orderId") String orderId);
+
+    int paid2Refund(@Param("userId") String userId,@Param("orderId")  String orderId);
+
+    int paidTeam2Refund(@Param("userId") String userId,@Param("orderId") String orderId);
 }
 
 

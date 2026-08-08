@@ -1,6 +1,7 @@
 package com.liubo.domain.trade.adapter.repository;
 
 import com.liubo.domain.trade.model.aggregate.GroupBuyOrderAggregate;
+import com.liubo.domain.trade.model.aggregate.GroupBuyRefundAggregate;
 import com.liubo.domain.trade.model.aggregate.GroupBuyTeamSettlementAggregate;
 import com.liubo.domain.trade.model.entity.GroupBuyActivityEntity;
 import com.liubo.domain.trade.model.entity.GroupBuyTeamEntity;
@@ -39,4 +40,10 @@ public interface ITradeRepository {
     boolean occupyTeamStock(String teamStockKey, String recoveryTeamStockKey, Integer target, Integer validTime);
 
     void recoveryTeamStock(String recoveryTeamStockKey, Integer validTime);
+
+    NotifyTaskEntity unpaid2Refund(GroupBuyRefundAggregate groupBuyRefundAggregate);
+
+    NotifyTaskEntity paid2Refund(GroupBuyRefundAggregate groupBuyRefundAggregate);
+
+    NotifyTaskEntity paidTeam2Refund(GroupBuyRefundAggregate groupBuyRefundAggregate);
 }

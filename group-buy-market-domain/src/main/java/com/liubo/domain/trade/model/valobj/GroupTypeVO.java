@@ -13,8 +13,10 @@ import java.util.Map;
 @Getter
 @AllArgsConstructor
 public enum GroupTypeVO {
-    CREATE(0, "自动成团"),
-    COMPLETE(1, "达成目标拼团"),
+    PROGRESS(0, "拼单中"),
+    COMPLETE(1, "完成"),
+    FAIL(2, "失败"),
+    COMPLETE_FAIL(3, "完成-含退单"),
     ;
 
     private final Integer code;
