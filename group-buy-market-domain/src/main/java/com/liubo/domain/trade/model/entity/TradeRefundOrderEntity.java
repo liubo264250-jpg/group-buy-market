@@ -18,4 +18,5 @@ public class TradeRefundOrderEntity {
     private String userId;
     private String teamId;
     private String orderId;
+    private String outTradeNo;
 }

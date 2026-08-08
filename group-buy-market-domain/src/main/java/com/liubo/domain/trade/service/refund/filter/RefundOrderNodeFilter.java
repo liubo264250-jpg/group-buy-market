@@ -46,6 +46,7 @@ public class RefundOrderNodeFilter implements ILogicHandler<TradeRefundCommandEn
                 .userId(commandEntity.getUserId())
                 .orderId(marketPayOrderEntity.getOrderId())
                 .teamId(marketPayOrderEntity.getTeamId())
+                .outTradeNo(commandEntity.getOutTradeNo())
                 .activityId(groupBuyTeamEntity.getActivityId())
                 .build());
 

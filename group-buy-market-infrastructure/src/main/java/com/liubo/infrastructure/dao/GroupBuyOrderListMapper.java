@@ -36,6 +36,8 @@ public interface GroupBuyOrderListMapper extends BaseMapper<GroupBuyOrderList> {
     int paid2Refund(@Param("userId") String userId,@Param("orderId")  String orderId);
 
     int paidTeam2Refund(@Param("userId") String userId,@Param("orderId") String orderId);
+
+    List<GroupBuyOrderList> queryTimeoutUnpaidOrderList();
 }
 
 

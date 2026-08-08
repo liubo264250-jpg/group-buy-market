@@ -162,6 +162,8 @@ public class ActivityRepository extends AbstractRepository implements IActivityR
                     .validStartTime(groupBuyOrder.getValidStartTime())
                     .validEndTime(groupBuyOrder.getValidEndTime())
                     .outTradeNo(groupBuyOrderList.getOutTradeNo())
+                    .source(groupBuyOrderList.getSource())
+                    .channel(groupBuyOrderList.getChannel())
                     .build();
 
             userGroupBuyOrderDetailEntities.add(userGroupBuyOrderDetailEntity);
@@ -213,6 +215,8 @@ public class ActivityRepository extends AbstractRepository implements IActivityR
                     .lockCount(groupBuyOrder.getLockCount())
                     .validStartTime(groupBuyOrder.getValidStartTime())
                     .validEndTime(groupBuyOrder.getValidEndTime())
+                    .source(groupBuyOrderList.getSource())
+                    .channel(groupBuyOrderList.getChannel())
                     .build();
 
             userGroupBuyOrderDetailEntities.add(userGroupBuyOrderDetailEntity);

@@ -1,8 +1,12 @@
 package com.liubo.domain.trade.service.refund;
 
 import cn.bugstack.wrench.design.framework.link.model2.chain.BusinessLinkedList;
-import com.liubo.domain.trade.model.entity.*;
-import com.liubo.domain.trade.model.valobj.*;
+import com.liubo.domain.activity.model.entity.UserGroupBuyOrderDetailEntity;
+import com.liubo.domain.trade.adapter.repository.ITradeRepository;
+import com.liubo.domain.trade.model.entity.TradeRefundBehaviorEntity;
+import com.liubo.domain.trade.model.entity.TradeRefundCommandEntity;
+import com.liubo.domain.trade.model.valobj.RefundTypeVO;
+import com.liubo.domain.trade.model.valobj.TeamRefundSuccessVO;
 import com.liubo.domain.trade.service.ITradeRefundOrderService;
 import com.liubo.domain.trade.service.refund.business.IRefundOrderStrategy;
 import com.liubo.domain.trade.service.refund.factory.TradeRefundOrderRuleFactory;
@@ -10,6 +14,7 @@ import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -21,9 +26,11 @@ import java.util.Map;
 public class TradeRefundOrderService implements ITradeRefundOrderService {
 
     private final Map<String, IRefundOrderStrategy> refundOrderStrategyMap;
+    private final ITradeRepository repository;
 
-    public TradeRefundOrderService(Map<String, IRefundOrderStrategy> refundOrderStrategyMap) {
+    public TradeRefundOrderService(ITradeRepository tradeRepository, Map<String, IRefundOrderStrategy> refundOrderStrategyMap) {
         this.refundOrderStrategyMap = refundOrderStrategyMap;
+        this.repository = tradeRepository;
     }
 
     @Resource
@@ -46,5 +53,11 @@ public class TradeRefundOrderService implements ITradeRefundOrderService {
 
         // 逆向库存操作，恢复锁单量
         refundOrderStrategy.reverseStock(teamRefundSuccess);
+    }
+
+    @Override
+    public List<UserGroupBuyOrderDetailEntity> queryTimeoutUnpaidOrderList() {
+        log.info("扫描数据，超时组队未支付订单");
+        return repository.queryTimeoutUnpaidOrderList();
     }
 }
