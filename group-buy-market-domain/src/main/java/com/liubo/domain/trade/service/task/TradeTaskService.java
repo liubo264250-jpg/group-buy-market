@@ -65,18 +65,18 @@ public class TradeTaskService implements ITradeTaskService {
 
             // 更新状态判断&变更数据库表回调任务状态
             if (NotifyTaskHTTPVO.SUCCESS.getCode().equals(response)) {
-                int updateCount = tradeRepository.updateNotifyTaskStatus(notifyTask.getTeamId(), NotifyStatusVO.COMPLETE);
+                int updateCount = tradeRepository.updateNotifyTaskStatus(notifyTask.getTeamId(), NotifyStatusVO.COMPLETE,notifyTask.getUuid());
                 if (1 == updateCount) {
                     successCount += 1;
                 }
             } else if (NotifyTaskHTTPVO.ERROR.getCode().equals(response)) {
                 if (notifyTask.getNotifyCount() < 5) {
-                    int updateCount = tradeRepository.updateNotifyTaskStatus(notifyTask.getTeamId(), NotifyStatusVO.RETRY);
+                    int updateCount = tradeRepository.updateNotifyTaskStatus(notifyTask.getTeamId(), NotifyStatusVO.RETRY,notifyTask.getUuid());
                     if (1 == updateCount) {
                         retryCount += 1;
                     }
                 } else {
-                    int updateCount = tradeRepository.updateNotifyTaskStatus(notifyTask.getTeamId(), NotifyStatusVO.FAIL);
+                    int updateCount = tradeRepository.updateNotifyTaskStatus(notifyTask.getTeamId(), NotifyStatusVO.FAIL,notifyTask.getUuid());
                     if (1 == updateCount) {
                         errorCount += 1;
                     }

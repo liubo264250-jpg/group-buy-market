@@ -29,10 +29,10 @@ public class TradeLockRuleFilterFactory {
 
 
     @Bean("tradeLockRuleFilter")
-    public BusinessLinkedList<TradeLockRuleCommandEntity, TradeLockRuleContext, TradeLockRuleFilterBackEntity> tradeRuleFilter(
+    public BusinessLinkedList<TradeLockRuleCommandEntity, TradeLockContext, TradeLockRuleFilterBackEntity> tradeRuleFilter(
             ActivityUsabilityRuleFilter activityUsabilityRuleFilter, UserTakeLimitRuleFilter userTakeLimitRuleFilter) {
 
-        LinkArmory<TradeLockRuleCommandEntity, TradeLockRuleContext, TradeLockRuleFilterBackEntity> tradeRuleFilter =
+        LinkArmory<TradeLockRuleCommandEntity, TradeLockContext, TradeLockRuleFilterBackEntity> tradeRuleFilter =
                 new LinkArmory<>("交易规则过滤链", activityUsabilityRuleFilter, userTakeLimitRuleFilter);
         return tradeRuleFilter.getLogicLink();
     }
@@ -41,7 +41,7 @@ public class TradeLockRuleFilterFactory {
     @Builder
     @AllArgsConstructor
     @NoArgsConstructor
-    public static class TradeLockRuleContext extends DynamicContext {
+    public static class TradeLockContext extends DynamicContext {
         private GroupBuyActivityEntity groupBuyActivity;
         private Integer UserTakeOrderCount;
 

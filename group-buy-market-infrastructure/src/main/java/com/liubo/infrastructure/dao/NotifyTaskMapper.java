@@ -18,7 +18,7 @@ public interface NotifyTaskMapper extends BaseMapper<NotifyTask> {
 
     List<NotifyTask> queryUnExecutedNotifyTaskList(@Param("teamId") String teamId);
 
-    int updateNotifyTaskStatus(@Param("teamId") String teamId, @Param("notifyStatus") Integer notifyStatus);
+    int updateNotifyTaskStatus(@Param("teamId") String teamId, @Param("notifyStatus") Integer notifyStatus,@Param("uuid")String uuid);
 
 }
 

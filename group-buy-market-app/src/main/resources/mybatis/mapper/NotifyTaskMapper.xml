@@ -47,8 +47,9 @@
 
     <update id="updateNotifyTaskStatus">
         update notify_task
-        set notify_status = #{notifyStatus},
+        set notify_count  = notify_count + 1,
+            notify_status = #{notifyStatus},
             update_time   = now()
-        where team_id = #{teamId}
+        where team_id = #{teamId} and uuid = #{uuid}
     </update>
 </mapper>

@@ -9,7 +9,7 @@ import com.liubo.domain.trade.model.entity.TradeRefundCommandEntity;
  * 2026/8/8 13:02
  */
 public interface ITradeRefundOrderService {
-    TradeRefundBehaviorEntity refundOrder(TradeRefundCommandEntity commandEntity);
+    TradeRefundBehaviorEntity refundOrder(TradeRefundCommandEntity commandEntity)throws Exception;
 
     void restoreTeamLockStock(TeamRefundSuccessVO teamRefundSuccess) throws Exception;
 }

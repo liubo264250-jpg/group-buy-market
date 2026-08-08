@@ -30,6 +30,7 @@ public class NotifyTaskEntity {
      */
     private String notifyUrl;
 
+    private String notifyCategory;
     /**
      * 回调次数
      */

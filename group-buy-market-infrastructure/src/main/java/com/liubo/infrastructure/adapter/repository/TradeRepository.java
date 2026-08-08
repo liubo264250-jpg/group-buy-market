@@ -283,6 +283,8 @@ public class TradeRepository implements ITradeRepository {
                     .notifyUrl(notifyTask.getNotifyUrl())
                     .notifyCount(notifyTask.getNotifyCount())
                     .parameterJson(notifyTask.getParameterJson())
+                    .uuid(notifyTask.getUuid())
+                    .notifyCategory(notifyTask.getNotifyCategory())
                     .build();
         }
         return null;
@@ -300,17 +302,19 @@ public class TradeRepository implements ITradeRepository {
                 .map(item -> NotifyTaskEntity.builder()
                         .activityId(item.getActivityId())
                         .teamId(item.getTeamId())
+                        .notifyCategory(item.getNotifyCategory())
                         .notifyUrl(item.getNotifyUrl())
                         .notifyCount(item.getNotifyCount())
                         .notifyStatus(NotifyStatusVO.getByCode(item.getNotifyStatus()))
                         .parameterJson(item.getParameterJson())
+                        .uuid(item.getUuid())
                         .build())
                 .collect(Collectors.toList());
     }
 
     @Override
-    public int updateNotifyTaskStatus(String teamId, NotifyStatusVO notifyStatusVO) {
-        return notifyTaskMapper.updateNotifyTaskStatus(teamId, notifyStatusVO.getCode());
+    public int updateNotifyTaskStatus(String teamId, NotifyStatusVO notifyStatusVO,String uuid) {
+        return notifyTaskMapper.updateNotifyTaskStatus(teamId, notifyStatusVO.getCode(), uuid);
     }
 
     @Override
