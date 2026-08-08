@@ -26,7 +26,7 @@ public class GroupBuyNotifyJob {
     @Resource
     private RedissonClient redissonClient;
 
-    @Scheduled(cron = "0/15 * * * * ?")
+    @Scheduled(cron = "0 30 * * * ?")
     public void exec() {
         RLock lock = redissonClient.getLock("group_buy_market_notify_job_exec");
         try {
