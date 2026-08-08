@@ -25,6 +25,8 @@ import org.springframework.stereotype.Service;
 @Service
 public class TradeLockRuleFilterFactory {
 
+    public static final String teamStockKey = "group_buy_market_team_stock_key_";
+
 
     @Bean("tradeLockRuleFilter")
     public BusinessLinkedList<TradeLockRuleCommandEntity, TradeLockRuleContext, TradeLockRuleFilterBackEntity> tradeRuleFilter(
@@ -40,18 +42,25 @@ public class TradeLockRuleFilterFactory {
     @AllArgsConstructor
     @NoArgsConstructor
     public static class TradeLockRuleContext extends DynamicContext {
-        private String teamStockKey = "group_buy_market_team_stock_key_";
         private GroupBuyActivityEntity groupBuyActivity;
         private Integer UserTakeOrderCount;
 
         public String generateTeamStockKey(String teamId) {
             if (StrUtil.isBlank(teamId)) return null;
-            return teamStockKey + groupBuyActivity.getActivityId() + "_" + teamId;
+            return TradeLockRuleFilterFactory.generateTeamStockKey(groupBuyActivity.getActivityId(), teamId);
         }
 
         public String generateRecoveryTeamStockKey(String teamId) {
             if (StrUtil.isBlank(teamId)) return null;
-            return teamStockKey + groupBuyActivity.getActivityId() + "_" + teamId + "_recovery";
+            return TradeLockRuleFilterFactory.generateRecoveryTeamStockKey(groupBuyActivity.getActivityId(), teamId);
         }
+    }
+
+    public static String generateTeamStockKey(Long activityId, String teamId) {
+        return teamStockKey + activityId + "_" + teamId;
+    }
+
+    public static String generateRecoveryTeamStockKey(Long activityId, String teamId) {
+        return teamStockKey + activityId + "_" + teamId + "_recovery";
     }
 }

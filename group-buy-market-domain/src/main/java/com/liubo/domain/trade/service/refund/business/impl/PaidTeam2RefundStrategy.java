@@ -7,6 +7,7 @@ import com.liubo.domain.trade.model.entity.GroupBuyTeamEntity;
 import com.liubo.domain.trade.model.entity.NotifyTaskEntity;
 import com.liubo.domain.trade.model.entity.TradeRefundOrderEntity;
 import com.liubo.domain.trade.model.valobj.GroupTypeVO;
+import com.liubo.domain.trade.model.valobj.TeamRefundSuccessVO;
 import com.liubo.domain.trade.service.ITradeTaskService;
 import com.liubo.domain.trade.service.refund.business.IRefundOrderStrategy;
 import com.liubo.types.exception.AppException;
@@ -60,5 +61,10 @@ public class PaidTeam2RefundStrategy implements IRefundOrderStrategy {
                 }
             });
         }
+    }
+
+    @Override
+    public void reverseStock(TeamRefundSuccessVO teamRefundSuccessVO) throws Exception {
+        log.info("退单；已支付、已成团，队伍组队结束，不需要恢复锁单量 {} {} {}", teamRefundSuccessVO.getUserId(), teamRefundSuccessVO.getActivityId(), teamRefundSuccessVO.getTeamId());
     }
 }

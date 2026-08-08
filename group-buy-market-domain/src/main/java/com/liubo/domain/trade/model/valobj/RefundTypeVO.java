@@ -61,4 +61,14 @@ public enum RefundTypeVO {
             CODE_MAP.put(refundTypeVO.getCode(), refundTypeVO);
         }
     }
+    public static RefundTypeVO getByCode(String code) {
+        if (null == code) {
+            throw new RuntimeException("code value is Empty!");
+        }
+        RefundTypeVO result = CODE_MAP.get(code);
+        if (result == null) {
+            throw new RuntimeException("code value " + code + " not exist!");
+        }
+        return result;
+    }
 }

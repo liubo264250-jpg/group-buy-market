@@ -1,5 +1,6 @@
 package com.liubo.domain.trade.service;
 
+import com.liubo.domain.trade.model.valobj.TeamRefundSuccessVO;
 import com.liubo.domain.trade.model.entity.TradeRefundBehaviorEntity;
 import com.liubo.domain.trade.model.entity.TradeRefundCommandEntity;
 
@@ -9,4 +10,6 @@ import com.liubo.domain.trade.model.entity.TradeRefundCommandEntity;
  */
 public interface ITradeRefundOrderService {
     TradeRefundBehaviorEntity refundOrder(TradeRefundCommandEntity commandEntity);
+
+    void restoreTeamLockStock(TeamRefundSuccessVO teamRefundSuccess) throws Exception;
 }

@@ -5,7 +5,9 @@ import com.liubo.domain.trade.adapter.repository.ITradeRepository;
 import com.liubo.domain.trade.model.aggregate.GroupBuyRefundAggregate;
 import com.liubo.domain.trade.model.entity.NotifyTaskEntity;
 import com.liubo.domain.trade.model.entity.TradeRefundOrderEntity;
+import com.liubo.domain.trade.model.valobj.TeamRefundSuccessVO;
 import com.liubo.domain.trade.service.ITradeTaskService;
+import com.liubo.domain.trade.service.lock.factory.TradeLockRuleFilterFactory;
 import com.liubo.domain.trade.service.refund.business.IRefundOrderStrategy;
 import com.liubo.types.exception.AppException;
 import jakarta.annotation.Resource;
@@ -52,5 +54,14 @@ public class Paid2RefundStrategy implements IRefundOrderStrategy {
                 }
             });
         }
+    }
+
+    @Override
+    public void reverseStock(TeamRefundSuccessVO teamRefundSuccessVO) throws Exception {
+        log.info("退单；恢复锁单量 - 已支付，未成团，但有锁单记录，要恢复锁单库存 {} {} {}", teamRefundSuccessVO.getUserId(), teamRefundSuccessVO.getActivityId(), teamRefundSuccessVO.getTeamId());
+        // 1. 恢复库存key
+        String recoveryTeamStockKey = TradeLockRuleFilterFactory.generateRecoveryTeamStockKey(teamRefundSuccessVO.getActivityId(), teamRefundSuccessVO.getTeamId());
+        // 2. 退单恢复「已支付，未成团，有锁单记录，要恢复锁单库存」
+        repository.refund2AddRecovery(recoveryTeamStockKey, teamRefundSuccessVO.getOrderId());
     }
 }
