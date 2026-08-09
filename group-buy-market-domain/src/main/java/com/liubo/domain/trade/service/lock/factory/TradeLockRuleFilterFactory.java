@@ -8,6 +8,7 @@ import com.liubo.domain.trade.model.entity.GroupBuyActivityEntity;
 import com.liubo.domain.trade.model.entity.TradeLockRuleCommandEntity;
 import com.liubo.domain.trade.model.entity.TradeLockRuleFilterBackEntity;
 import com.liubo.domain.trade.service.lock.filter.ActivityUsabilityRuleFilter;
+import com.liubo.domain.trade.service.lock.filter.TeamStockOccupyRuleFilter;
 import com.liubo.domain.trade.service.lock.filter.UserTakeLimitRuleFilter;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -30,10 +31,12 @@ public class TradeLockRuleFilterFactory {
 
     @Bean("tradeLockRuleFilter")
     public BusinessLinkedList<TradeLockRuleCommandEntity, TradeLockContext, TradeLockRuleFilterBackEntity> tradeRuleFilter(
-            ActivityUsabilityRuleFilter activityUsabilityRuleFilter, UserTakeLimitRuleFilter userTakeLimitRuleFilter) {
+            ActivityUsabilityRuleFilter activityUsabilityRuleFilter,
+            UserTakeLimitRuleFilter userTakeLimitRuleFilter,
+            TeamStockOccupyRuleFilter teamStockOccupyRuleFilter) {
 
         LinkArmory<TradeLockRuleCommandEntity, TradeLockContext, TradeLockRuleFilterBackEntity> tradeRuleFilter =
-                new LinkArmory<>("交易规则过滤链", activityUsabilityRuleFilter, userTakeLimitRuleFilter);
+                new LinkArmory<>("交易规则过滤链", activityUsabilityRuleFilter, userTakeLimitRuleFilter,teamStockOccupyRuleFilter);
         return tradeRuleFilter.getLogicLink();
     }
 

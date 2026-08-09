@@ -21,9 +21,7 @@ public class EndRuleFilter implements ILogicHandler<TradeSettlementRuleCommandEn
 
         // 获取上下文对象
         GroupBuyTeamEntity groupBuyTeamEntity = dynamicContext.getGroupBuyTeamEntity();
-
-        // 返回封装数据
-        return TradeSettlementRuleFilterBackEntity.builder()
+        return stop(requestParameter,dynamicContext,TradeSettlementRuleFilterBackEntity.builder()
                 .teamId(groupBuyTeamEntity.getTeamId())
                 .activityId(groupBuyTeamEntity.getActivityId())
                 .targetCount(groupBuyTeamEntity.getTargetCount())
@@ -33,6 +31,6 @@ public class EndRuleFilter implements ILogicHandler<TradeSettlementRuleCommandEn
                 .validStartTime(groupBuyTeamEntity.getValidStartTime())
                 .validEndTime(groupBuyTeamEntity.getValidEndTime())
                 .notifyConfigVO(groupBuyTeamEntity.getNotifyConfigVO())
-                .build();
+                .build());
     }
 }

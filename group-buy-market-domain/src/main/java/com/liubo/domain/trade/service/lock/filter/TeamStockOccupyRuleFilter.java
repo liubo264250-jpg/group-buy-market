@@ -32,9 +32,9 @@ public class TeamStockOccupyRuleFilter implements ILogicHandler<TradeLockRuleCom
         // 1. teamId 为空，则为首次开团，不做拼团组队目标量库存限制
         String teamId = requestParameter.getTeamId();
         if (StrUtil.isBlank(teamId)) {
-            return TradeLockRuleFilterBackEntity.builder()
+            return stop(requestParameter, dynamicContext, TradeLockRuleFilterBackEntity.builder()
                     .userTakeOrderCount(dynamicContext.getUserTakeOrderCount())
-                    .build();
+                    .build());
         }
 
         // 2. 抢占库存；通过抢占 Redis 缓存库存，来降低对数据库的操作压力。
@@ -50,10 +50,9 @@ public class TeamStockOccupyRuleFilter implements ILogicHandler<TradeLockRuleCom
             log.warn("交易规则过滤-组队库存校验{} activityId:{} 抢占失败:{}", requestParameter.getUserId(), requestParameter.getActivityId(), teamStockKey);
             throw new AppException(ResponseCode.E0008);
         }
-
-        return TradeLockRuleFilterBackEntity.builder()
+        return stop(requestParameter, dynamicContext, TradeLockRuleFilterBackEntity.builder()
                 .userTakeOrderCount(dynamicContext.getUserTakeOrderCount())
                 .recoveryTeamStockKey(recoveryTeamStockKey)
-                .build();
+                .build());
     }
 }

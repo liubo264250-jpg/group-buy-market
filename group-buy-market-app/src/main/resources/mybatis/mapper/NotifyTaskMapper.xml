@@ -30,7 +30,7 @@
             activity_id, team_id, notify_url,notify_category, notify_count,
             notify_status, parameter_json, create_time, update_time,notify_type,notify_mq,uuid
         ) values (
-            #{activityId}, #{teamId}, #{notifyUrl},#{notify_category}, #{notifyCount},
+            #{activityId}, #{teamId}, #{notifyUrl},#{notifyCategory}, #{notifyCount},
             #{notifyStatus}, #{parameterJson}, now(), now(),#{notifyType},#{notifyMQ},#{uuid}
         )
     </insert>

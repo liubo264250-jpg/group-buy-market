@@ -49,12 +49,11 @@ public class RefundOrderNodeFilter implements ILogicHandler<TradeRefundCommandEn
                 .outTradeNo(commandEntity.getOutTradeNo())
                 .activityId(groupBuyTeamEntity.getActivityId())
                 .build());
-
-        return TradeRefundBehaviorEntity.builder()
+        return stop(commandEntity,dynamicContext,TradeRefundBehaviorEntity.builder()
                 .userId(commandEntity.getUserId())
                 .orderId(marketPayOrderEntity.getOrderId())
                 .teamId(marketPayOrderEntity.getTeamId())
                 .tradeRefundBehaviorVO(TradeRefundBehaviorVO.SUCCESS)
-                .build();
+                .build());
     }
 }
